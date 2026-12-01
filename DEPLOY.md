@@ -50,7 +50,7 @@ docker run --rm -v "$PWD":/d postgres:17 pg_restore --no-owner --no-acl -d "<DIR
 
 ## GitHub Actions
 
-- `auto-blog.yml`: genera con Gemini un **borrador** de post (published: false) y lo envía a `POST /api/posts` con la API key. Secrets requeridos: `GEMINI_API_KEY`, `BACKEND_URL` (`https://arturodev-api.vercel.app/api`) y `BLOG_API_SECRET` (el mismo valor configurado en el backend).
+- `auto-blog.yml` (**cron desactivado** desde 2026-12 por falta de créditos de Gemini; se ejecuta solo manualmente con *Run workflow*): genera con Gemini un **borrador** de post (published: false) y lo envía a `POST /api/posts` con la API key. Secrets requeridos: `GEMINI_API_KEY`, `BACKEND_URL` (`https://arturodev-api.vercel.app/api`) y `BLOG_API_SECRET` (el mismo valor configurado en el backend).
 - No hay workflow de deploy: Vercel se encarga.
 
 ## Límites del plan gratuito

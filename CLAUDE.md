@@ -40,7 +40,7 @@ arturodev/
 │   │   └── lib/            # Utilidades (axios instance, etc.)
 │   └── public/
 │       └── images/
-├── .github/workflows/auto-blog.yml  # Genera un borrador de post con Gemini cada ~15 días
+├── .github/workflows/auto-blog.yml  # Borrador de post con Gemini (solo manual; cron desactivado por falta de créditos)
 ├── scripts/generate-blog-post.mjs
 ├── docker-compose.yml   # Solo desarrollo local
 ├── CLAUDE.md          # ← Este archivo
