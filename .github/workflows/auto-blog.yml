@@ -1,8 +1,9 @@
 name: Auto Generate Blog Post
 
 on:
-  schedule:
-    - cron: '0 9 */15 * *' # Cada 1 16 31  días a las 09:00 UTC
+# schedule desactivado: sin créditos de Gemini (2026-12). Reactivar descomentando.
+  # schedule:
+  #   - cron: '0 9 */15 * *'
   workflow_dispatch:
 
 jobs:
