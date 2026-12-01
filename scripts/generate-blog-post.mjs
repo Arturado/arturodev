@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY;
-const backendUrl = process.env.BACKEND_URL || "https://api.arturodev.info/api";
+const backendUrl = process.env.BACKEND_URL || "https://arturodev-api.vercel.app/api";
 const blogApiSecret = process.env.BLOG_API_SECRET;
 
 if (!apiKey) {
@@ -40,11 +40,9 @@ async function generarPost() {
     {
       "title": "Título atractivo y técnico",
       "slug": "titulo-atractivo-y-tecnico",
-      "summary": "Resumen corto para el feed y SEO",
-      "category": "${categoria}",
+      "excerpt": "Resumen corto para el feed y SEO",
       "tags": ["tag1", "tag2"],
-      "content": "Contenido completo en Markdown técnico con ejemplos de código.",
-      "published": false
+      "content": "Contenido completo en Markdown técnico con ejemplos de código."
     }
   `;
 
@@ -52,7 +50,20 @@ async function generarPost() {
     // 1. Generar Contenido con Gemini
     console.log("🤖 Solicitando generación de contenido a Gemini...");
     const result = await model.generateContent(prompt);
-    const postPayload = JSON.parse(result.response.text());
+    const generado = JSON.parse(result.response.text());
+
+    // Mapear al CreatePostDto del backend (excerpt y readTime son obligatorios;
+    // el ValidationPipe descarta campos desconocidos)
+    const palabras = String(generado.content || "").split(/\s+/).filter(Boolean).length;
+    const postPayload = {
+      title: generado.title,
+      slug: generado.slug,
+      excerpt: generado.excerpt || generado.summary,
+      content: generado.content,
+      tags: Array.isArray(generado.tags) ? generado.tags : [],
+      readTime: `${Math.max(1, Math.round(palabras / 200))} min`,
+      published: false,
+    };
 
     console.log(`📡 Publicando borrador: "${postPayload.title}"...`);
 

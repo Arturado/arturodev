@@ -92,7 +92,7 @@ Todo se configura desde el panel en `/admin/settings`:
 
 ## Deploy en producción
 
-Ver [DEPLOY.md](./DEPLOY.md) para guía completa de deploy en VPS con nginx + PM2.
+Producción: frontend y backend en **Vercel**, base de datos en **Neon**. Ver [DEPLOY.md](./DEPLOY.md).
 
 ## Contribuir
 

@@ -1,96 +1,63 @@
-#  Guía de Deploy en VPS 
+# Deploy de arturodev.info
 
-## Requisitos del servidor
+Producción corre en **Vercel** (frontend y backend) con **Neon** como base de datos. Desde 2026-12-01 el proyecto ya no usa VPS.
 
-- Ubuntu 22.04
-- 1GB RAM mínimo
-- Node 20 (via NVM)
-- PostgreSQL 14+
-- nginx
-- PM2
+| Pieza | Servicio | Proyecto / recurso | URL |
+|---|---|---|---|
+| Frontend (Next.js) | Vercel Hobby | `arturodev-front`, Root Directory `frontend` | https://arturodev.info |
+| Backend (NestJS) | Vercel Hobby | `arturodev-api`, Root Directory `backend` | https://arturodev-api.vercel.app/api |
+| PostgreSQL | Neon Free | `neon-arturodev-db` | — |
+| DNS | Cloudflare (cuenta personal) | zona `arturodev.info` | — |
+| Imágenes / email | Cloudinary / Resend | — | — |
 
-## 1. Clonar el repo en el servidor
-```bash
-cd /var/www
-git clone git@github.com:TU_USUARIO/devfolio.git
-cd devfolio
-```
+## Deploy del día a día
 
-## 2. Configurar variables de entorno
-```bash
-# Backend
-cp backend/.env.example backend/.env
-nano backend/.env
+Push a `main` y listo: Vercel construye y publica los dos proyectos. Cada PR o rama genera un preview.
 
-# Frontend
-cp frontend/.env.example frontend/.env.local
-nano frontend/.env.local
-```
+## Migraciones de base de datos
 
-## 3. Instalar dependencias y migrar DB
+Vercel **no** corre migraciones. Después de crear una migración nueva:
+
 ```bash
 cd backend
-npm install
-npx prisma migrate deploy
-npx prisma generate
-npm run build
-
-cd ../frontend
-npm install
-npm run build
+DATABASE_URL="<pooled de Neon>" DIRECT_URL="<directa de Neon>" npx prisma migrate deploy
 ```
 
-## 4. Levantar con PM2
+Luego push para que el backend se redepliegue con el cliente Prisma actualizado.
+
+## Variables de entorno
+
+Se administran en Vercel → proyecto → Settings → Environment Variables. El detalle de cada una está en `CLAUDE.md`. Un cambio de variable requiere **Redeploy** para aplicarse.
+
+## DNS (Cloudflare)
+
+| Tipo | Nombre | Destino | Proxy |
+|---|---|---|---|
+| CNAME | `@` | valor que indica Vercel en Settings → Domains | **DNS only** (gris) |
+| CNAME | `www` | mismo valor | **DNS only** (gris) |
+
+Con el proxy naranja activado Vercel no puede emitir el certificado y aparecen bucles de redirección. Los registros MX y TXT (Email Routing de Cloudflare, Resend) no se modifican.
+
+## Respaldo y restauración de la base
+
 ```bash
-cd backend
-pm2 start dist/main.js --name "devfolio-backend"
+# Respaldo
+docker run --rm -v "$PWD":/d postgres:17 pg_dump -Fc -d "<DIRECT_URL>" -f /d/arturodev_$(date +%F).dump
 
-cd ../frontend
-pm2 start npm --name "devfolio-frontend" -- start
-
-pm2 save
-pm2 startup
+# Restauración
+docker run --rm -v "$PWD":/d postgres:17 pg_restore --no-owner --no-acl -d "<DIRECT_URL>" /d/arturodev_YYYY-MM-DD.dump
 ```
 
-## 5. Configurar nginx
-```nginx
-server {
-    listen 80;
-    server_name tudominio.com www.tudominio.com;
+## GitHub Actions
 
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
+- `auto-blog.yml`: genera con Gemini un **borrador** de post (published: false) y lo envía a `POST /api/posts` con la API key. Secrets requeridos: `GEMINI_API_KEY`, `BACKEND_URL` (`https://arturodev-api.vercel.app/api`) y `BLOG_API_SECRET` (el mismo valor configurado en el backend).
+- No hay workflow de deploy: Vercel se encarga.
 
-server {
-    listen 80;
-    server_name api.tudominio.com;
+## Límites del plan gratuito
 
-    location / {
-        proxy_pass http://localhost:4000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
-```
+- **Vercel Hobby:** solo uso personal no comercial. Si el sitio pasa a procesar ventas o pagos, corresponde el plan Pro.
+- **Neon Free:** 1 GB de almacenamiento por proyecto; la base se suspende tras unos minutos sin uso y la primera consulta posterior tarda un poco más (cold start).
 
-## 6. SSL con Cloudflare
+## Volver a un servidor propio
 
-Apuntá los DNS a tu servidor y activá el proxy de Cloudflare.
-En SSL/TLS → Overview → Flexible.
-
-## 7. GitHub Actions (deploy automático)
-
-Agregá estos secrets en tu repo:
-- `SERVER_HOST` — IP del servidor
-- `SERVER_USER` — usuario SSH (root)
-- `SERVER_SSH_KEY` — clave privada SSH
+`docker-compose.prod.yml` y los Dockerfile siguen en el repo. Para volver a un VPS: restaurar la base desde Neon con `pg_dump`, levantar el compose con un `.env.production`, configurar nginx como reverse proxy y apuntar los DNS al servidor.

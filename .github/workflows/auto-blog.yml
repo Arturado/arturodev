@@ -2,7 +2,7 @@ name: Auto Generate Blog Post
 
 on:
   schedule:
-    - cron: '0 9 */15 * *' # Cada 2 días a las 09:00 UTC
+    - cron: '0 9 */15 * *' # Cada 1 16 31  días a las 09:00 UTC
   workflow_dispatch:
 
 jobs:
@@ -25,6 +25,5 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BACKEND_URL: ${{ secrets.BACKEND_URL }}
-          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          BLOG_API_SECRET: ${{ secrets.BLOG_API_SECRET }}
         run: node scripts/generate-blog-post.mjs
