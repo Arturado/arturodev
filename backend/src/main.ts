@@ -6,9 +6,12 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.set('trust proxy', 'loopback, uniquelocal');
+  // En Vercel la IP real llega vía su proxy; en VPS, vía nginx local
+  app.set('trust proxy', process.env.VERCEL ? true : 'loopback, uniquelocal');
   app.enableCors({
-    origin: ['http://localhost:3000','http://localhost:3001','https://arturodev.info','https://www.arturodev.info',],
+    origin: process.env.CORS_ORIGINS
+      ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim())
+      : ['http://localhost:3000', 'http://localhost:3001', 'https://arturodev.info', 'https://www.arturodev.info'],
     credentials: true,
   });
   app.setGlobalPrefix('api');
