@@ -40,7 +40,9 @@ arturodev/
 │   │   └── lib/            # Utilidades (axios instance, etc.)
 │   └── public/
 │       └── images/
-├── docker-compose.yml
+├── .github/workflows/auto-blog.yml  # Genera un borrador de post con Gemini cada ~15 días
+├── scripts/generate-blog-post.mjs
+├── docker-compose.yml   # Solo desarrollo local
 ├── CLAUDE.md          # ← Este archivo
 ├── DEPLOY.md
 └── setup.sh
@@ -70,35 +72,50 @@ arturodev/
 - @dnd-kit para drag & drop en admin
 - axios para llamadas a la API
 
-### Infraestructura
-- VPS Donweb (IP: 66.97.43.6)
-- Cloudflare (proxy + WAF + rate limiting en /api/contact)
-- nginx como reverse proxy
-- PM2 (ecosystem.config.js) para ambos servicios
-- Docker Compose para desarrollo local
+### Infraestructura (producción desde 2026-12-01)
+- **Frontend:** Vercel, proyecto `arturodev-front` (Root Directory `frontend`) → https://arturodev.info (www redirige)
+- **Backend:** Vercel, proyecto `arturodev-api` (Root Directory `backend`, preset NestJS; toda la app corre como una sola Vercel Function) → https://arturodev-api.vercel.app/api
+- **Base de datos:** Neon Postgres (`neon-arturodev-db`, plan Free), conectada desde Vercel Storage
+- **DNS:** Cloudflare (cuenta personal). `@` y `www` son CNAME a Vercel con proxy **desactivado** (nube gris); si se activa, Vercel no puede emitir SSL. Los MX/TXT (Email Routing, Resend) no se tocan.
+- **Deploy:** automático. Cada push a `main` despliega ambos proyectos en Vercel; no hay workflow de deploy en GitHub Actions.
+- Docker Compose solo para desarrollo local.
+- Historial: hasta 2026-11 corrió en un VPS (Donweb) con Docker + nginx; ese servidor ya no existe para este proyecto.
+
+### Notas de serverless (backend en Vercel)
+- `DATABASE_URL` = conexión **pooled** de Neon (host con `-pooler`); `DIRECT_URL` = conexión **directa** (la usa Prisma para migraciones).
+- `postinstall: prisma generate` en `backend/package.json` es obligatorio para que el cliente exista en el build de Vercel.
+- CORS se configura con `CORS_ORIGINS` (lista separada por comas). `trust proxy` = `true` cuando `VERCEL` está definido (el Throttler necesita la IP real).
+- El Throttler guarda en memoria por instancia: el rate limit es aproximado, no global.
+- No escribir a disco local ni depender de procesos en segundo plano: no persisten entre invocaciones.
 
 ---
 
-## Variables de entorno del frontend
+## Variables de entorno
 
+### Frontend (Vercel → arturodev-front)
 ```env
-# API
-API_URL=http://127.0.0.1:4000/api              # Server-side fetch (src/data/)
-NEXT_PUBLIC_API_URL=http://localhost:4000/api    # Client-side fetch (axios)
-
-# reCAPTCHA v3
+API_URL=https://arturodev-api.vercel.app/api              # Server-side fetch (src/data/)
+NEXT_PUBLIC_API_URL=https://arturodev-api.vercel.app/api  # Client-side fetch (axios)
 NEXT_PUBLIC_RECAPTCHA_SITE_KEY=xxx
 RECAPTCHA_SECRET_KEY=xxx
-
-# Cloudinary
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=xxx
 CLOUDINARY_API_KEY=xxx
 CLOUDINARY_API_SECRET=xxx
-
-# Email
 RESEND_API_KEY=xxx
 CONTACT_EMAIL=xxx
 ```
+En local: `API_URL=http://127.0.0.1:4000/api` y `NEXT_PUBLIC_API_URL=http://localhost:4000/api`.
+
+### Backend (Vercel → arturodev-api)
+```env
+DATABASE_URL=postgresql://...-pooler.../neondb?sslmode=require   # pooled
+DIRECT_URL=postgresql://.../neondb?sslmode=require               # directa
+JWT_SECRET=xxx
+BLOG_API_SECRET=xxx          # API key del generador automático de posts
+RECAPTCHA_SECRET_KEY=xxx
+CORS_ORIGINS=https://arturodev.info,https://www.arturodev.info
+```
+En local, `DIRECT_URL` puede tener el mismo valor que `DATABASE_URL`.
 
 ---
 
@@ -170,6 +187,9 @@ cd frontend && npm run build        # Build producción
 
 # Backend
 cd backend && npm run start:dev     # Dev server en :4000
+
+# Migraciones contra Neon (usa DIRECT_URL)
+cd backend && npx prisma migrate deploy
 
 # Docker (desarrollo local)
 docker-compose up                   # Levanta frontend + backend
