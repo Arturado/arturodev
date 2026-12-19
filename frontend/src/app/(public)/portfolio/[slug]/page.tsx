@@ -8,7 +8,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProject(slug);
-  if (!project) return { title: "Proyecto no encontrado" };
+  if (!project || !project.published) return { title: "Proyecto no encontrado" };
   const ogImages = project.image
     ? [{ url: project.image, width: 1200, height: 630 }]
     : [{ url: "/og-image.png", width: 1200, height: 630 }];

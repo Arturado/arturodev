@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -18,11 +18,20 @@ export class PostsService {
     });
   }
 
-  findOne(slug: string) {
-    return this.prisma.post.findUnique({
-      where: { slug },
+  findAllAdmin() {
+    return this.prisma.post.findMany({
+      orderBy: { createdAt: 'desc' },
       include: { category: true },
     });
+  }
+
+  async findOne(slug: string) {
+    const post = await this.prisma.post.findUnique({
+      where: { slug, published: true },
+      include: { category: true },
+    });
+    if (!post) throw new NotFoundException('Publicación no encontrada');
+    return post;
   }
 
   create(data: CreatePostDto) {
@@ -41,7 +50,9 @@ export class PostsService {
       where: { id },
       data: {
         ...rest,
-        ...(categoryId ? { category: { connect: { id: categoryId } } } : { category: { disconnect: true } }),
+        ...(categoryId
+          ? { category: { connect: { id: categoryId } } }
+          : { category: { disconnect: true } }),
       },
     });
   }

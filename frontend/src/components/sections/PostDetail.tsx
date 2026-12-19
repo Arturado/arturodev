@@ -7,6 +7,7 @@ import type { SiteConfig } from "@/data/config";
 import type { Comment } from "@/data/comments";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
+import { sanitizeBlogHtml } from "@/lib/sanitize-blog-html.mjs";
 import BlogSidebar from "@/components/blog/BlogSidebar";
 import CommentSection from "@/components/blog/CommentSection";
 
@@ -25,7 +26,7 @@ export default function PostDetail({
 }) {
   const { locale, t } = useLanguage();
   const title = pick(post.title, post.titleEn, locale);
-  const content = pick(post.content, post.contentEn, locale);
+  const content = sanitizeBlogHtml(pick(post.content, post.contentEn, locale));
   const categoryName = post.category
     ? pick(post.category.name, post.category.nameEn, locale)
     : post.tags[0];

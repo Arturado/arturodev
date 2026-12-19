@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { uploadAdminImage } from "@/lib/admin-upload";
+import { IMAGE_TYPES } from "@/lib/upload-policy.mjs";
 
 type Props = {
   value: string;
@@ -20,22 +22,9 @@ export default function ImageUpload({ value, onChange }: Props) {
     setError("");
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        onChange(data.url);
-      } else {
-        setError("Error al subir la imagen");
-      }
-    } catch {
-      setError("Error al subir la imagen");
+      onChange(await uploadAdminImage(file));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al subir la imagen");
     } finally {
       setLoading(false);
     }
@@ -51,7 +40,7 @@ export default function ImageUpload({ value, onChange }: Props) {
       <div className="flex gap-3 items-center">
         <label className="cursor-pointer px-4 py-2 border border-gray-700 hover:border-violet-400 text-gray-400 hover:text-violet-400 text-sm rounded-xl transition-colors">
           {loading ? "Subiendo..." : value ? "Cambiar imagen" : "Subir imagen"}
-          <input type="file" accept="image/*" onChange={handleUpload} disabled={loading} className="hidden" />
+          <input type="file" accept={IMAGE_TYPES.join(",")} onChange={handleUpload} disabled={loading} className="hidden" />
         </label>
         {value && (
           <button type="button" onClick={() => onChange("")} className="text-gray-600 hover:text-red-400 text-sm transition-colors">

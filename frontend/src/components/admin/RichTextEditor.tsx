@@ -7,6 +7,8 @@ import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import { useEffect, useRef } from "react";
 import TextAlign from "@tiptap/extension-text-align";
+import { uploadAdminImage } from "@/lib/admin-upload";
+import { IMAGE_TYPES } from "@/lib/upload-policy.mjs";
 
 type Props = {
   value: string;
@@ -22,15 +24,9 @@ const MenuBar = ({ editor }: { editor: any }) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
-
     try {
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      if (data.url) {
-        editor.chain().focus().setImage({ src: data.url }).run();
-      }
+      const url = await uploadAdminImage(file);
+      editor.chain().focus().setImage({ src: url }).run();
     } catch (err) {
       console.error("Error subiendo imagen:", err);
     }
@@ -82,7 +78,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept={IMAGE_TYPES.join(",")}
         onChange={handleImageUpload}
         className="hidden"
       />
