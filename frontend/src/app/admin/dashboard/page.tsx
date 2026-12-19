@@ -8,7 +8,7 @@ const cardConfig = [
   {
     label: "Proyectos",
     key: "projects",
-    description: "en portfolio",
+    description: "incluye borradores",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
         <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" strokeWidth="2" />
@@ -28,7 +28,7 @@ const cardConfig = [
   {
     label: "Posts",
     key: "posts",
-    description: "en el blog",
+    description: "incluye borradores",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -92,8 +92,8 @@ export default function Dashboard() {
     const fetchStats = async () => {
       try {
         const [projects, posts, messages] = await Promise.all([
-          api.get("/projects"),
-          api.get("/posts"),
+          api.get("/projects/admin/all"),
+          api.get("/posts/admin/all"),
           api.get("/contact"),
         ]);
         setStats({
