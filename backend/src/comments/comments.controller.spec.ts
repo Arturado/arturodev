@@ -41,7 +41,7 @@ const validCaptcha = {
 const prisma = {
   comment: {
     create: jest.fn(({ data }: Prisma.CommentCreateArgs) => {
-      const connect = 'post' in data ? data.post.connect : undefined;
+      const connect = data.post?.connect;
       if (connect?.id !== input.postId || connect.published !== true) {
         throw new Prisma.PrismaClientKnownRequestError('Fixture not found', {
           code: 'P2025',
