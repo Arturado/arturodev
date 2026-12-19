@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ProtectedRoute from "@/components/admin/ProtectedRoute";
 import ImageUpload from "@/components/admin/ImageUpload";
 import api from "@/lib/api";
+import { sanitizeBlogHtml } from "@/lib/sanitize-blog-html.mjs";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 
 type Category = {
@@ -44,7 +45,7 @@ export default function AdminPosts() {
   const [loading, setLoading] = useState(false);
 
   const fetchPosts = async () => {
-    const res = await api.get("/posts");
+    const res = await api.get("/posts/admin/all");
     setPosts(res.data);
   };
 
@@ -85,7 +86,8 @@ export default function AdminPosts() {
       ...p,
       titleEn: p.titleEn ?? "",
       excerptEn: p.excerptEn ?? "",
-      contentEn: p.contentEn ?? "",
+      content: sanitizeBlogHtml(p.content),
+      contentEn: sanitizeBlogHtml(p.contentEn ?? ""),
       imageUrl: p.imageUrl ?? "",
       categoryId: (p as any).category?.id ?? p.categoryId ?? "",
     });

@@ -60,7 +60,7 @@ export default function AdminProjects() {
   );
 
   const fetchProjects = async () => {
-    const res = await api.get("/projects");
+    const res = await api.get("/projects/admin/all");
     setProjects(res.data);
   };
 

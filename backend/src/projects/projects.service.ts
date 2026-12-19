@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
@@ -14,10 +14,18 @@ export class ProjectsService {
     });
   }
 
-  findOne(slug: string) {
-    return this.prisma.project.findUnique({
-      where: { slug },
+  findAllAdmin() {
+    return this.prisma.project.findMany({
+      orderBy: { order: 'asc' },
     });
+  }
+
+  async findOne(slug: string) {
+    const project = await this.prisma.project.findUnique({
+      where: { slug, published: true },
+    });
+    if (!project) throw new NotFoundException('Proyecto no encontrado');
+    return project;
   }
 
   create(data: CreateProjectDto) {
@@ -38,12 +46,12 @@ export class ProjectsService {
   }
 
   async reorder(ids: string[]) {
-  const updates = ids.map((id, index) =>
-    this.prisma.project.update({
-      where: { id },
-      data: { order: index },
-    })
-  );
-  return Promise.all(updates);
-}
+    const updates = ids.map((id, index) =>
+      this.prisma.project.update({
+        where: { id },
+        data: { order: index },
+      }),
+    );
+    return Promise.all(updates);
+  }
 }
