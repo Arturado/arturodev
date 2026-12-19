@@ -143,6 +143,7 @@ export default function CommentSection({
               id="comment-name"
               name="name"
               type="text"
+              maxLength={120}
               required
               value={form.name}
               onChange={handleChange}
@@ -154,6 +155,7 @@ export default function CommentSection({
               id="comment-email"
               name="email"
               type="email"
+              maxLength={254}
               required
               value={form.email}
               onChange={handleChange}
@@ -164,6 +166,7 @@ export default function CommentSection({
             <textarea
               id="comment-content"
               name="content"
+              maxLength={5000}
               required
               rows={4}
               value={form.content}
