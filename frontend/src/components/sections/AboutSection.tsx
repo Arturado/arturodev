@@ -35,8 +35,7 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
           >
             {about.photoUrl ? (
               <div
-                className="relative overflow-hidden"
-                style={{ aspectRatio: "3/4", borderRadius: "var(--radius-card)", border: "1px solid var(--line)" }}
+                className="relative overflow-hidden editorial-about-photo"
               >
                 <Image
                   src={about.photoUrl}
@@ -44,7 +43,7 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
                   fill
                   quality={90}
                   sizes="(max-width: 768px) 100vw, 400px"
-                  style={{ objectFit: "cover" }}
+                  style={{ objectFit: "contain" }}
                 />
               </div>
             ) : (

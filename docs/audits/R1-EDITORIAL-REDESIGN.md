@@ -38,3 +38,12 @@
 - La selección prioriza los cinco slugs indicados y completa los huecos con otros proyectos publicados hasta llegar a cinco, si hay suficientes. Nunca incorpora borradores y mantiene el resto en el catálogo desplegable.
 - `npm run build`, `npx tsc --noEmit`, `npm test` (20/20) y ESLint focalizado en los componentes y la utilidad modificados: aprobados. Dos pruebas nuevas cubren la prioridad, el relleno y la exclusión de borradores.
 - Revisión local con lecturas públicas de la API: 1440×1000, 768×1024 y 390×844, sin desbordamiento horizontal; cinco destacados, 18 proyectos en total, siete secciones, ES/EN y menú móvil operativo. Se actualizaron `docs/redesign/r1-desktop.png` y `docs/redesign/r1-mobile.png`.
+
+## R1.2 — Refinamiento editorial y UX
+
+- La portada pública usa DM Sans para lectura y navegación, e Instrument Serif en titulares y acentos, cargadas con `next/font/google`. El panel conserva sus fuentes anteriores.
+- Los cinco proyectos destacados comparten una tarjeta de carrusel con controles anterior/siguiente, pausa/reanudación y avance automático cada seis segundos. El avance se pausa al pasar el cursor, enfocar controles o tocar el carrusel; la preferencia de movimiento reducido lo desactiva. El catálogo desplegable incluye todos los proyectos publicados. No se añadió una dependencia.
+- Especialidades presenta cuatro capacidades con descripción y tecnologías existentes. La experiencia deja la portada y permanece en `/curriculum`; se eliminó el enlace de ancla de navbar y footer. La portada tiene seis secciones.
+- La foto de Sobre mí usa su proporción original 1200×630 y `object-fit: contain`; se redujeron los espacios de la sección.
+- `npm run build`, `npx tsc --noEmit`, ESLint focalizado y `npm test` (21/21) aprobaron. En navegador local se verificaron 1440×1000, 768×1024 y 390×844 sin desbordamiento, seis secciones, 18 proyectos publicados, controles anterior/siguiente, avance automático a los seis segundos y ausencia de avance con movimiento reducido. Las capturas de escritorio y móvil se actualizaron.
+- La preview de Vercel continúa protegida por SSO; estas capturas provienen de una compilación local con lecturas de la API pública. No se modificaron backend, contacto, CV ni datos.
