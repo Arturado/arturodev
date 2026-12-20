@@ -6,6 +6,7 @@ import type { Project } from "@/data/projects";
 import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
+import { selectFeaturedProjects } from "./selectFeaturedProjects";
 
 const featuredSlugs = [
   "skitotal",
@@ -31,7 +32,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               fill
               quality={90}
               sizes={index === 0 ? "(max-width: 800px) 100vw, 60vw" : "(max-width: 800px) 100vw, 50vw"}
-              className="object-cover"
+              className="object-contain"
             />
           ) : (
             <span className="editorial-project-placeholder" aria-hidden="true">{name}</span>
@@ -60,12 +61,7 @@ export default function Work({ projects, config }: { projects: Project[]; config
   const { t } = useLanguage();
   if (config?.show_portfolio === "false") return null;
 
-  const published = projects.filter((project) => project.published);
-  const featured = featuredSlugs
-    .map((slug) => published.find((project) => project.slug === slug))
-    .filter((project): project is Project => Boolean(project));
-  const selection = featured.length ? featured : published.slice(0, 5);
-  const remaining = published.filter((project) => !selection.some((selected) => selected.id === project.id));
+  const { selection, remaining } = selectFeaturedProjects(projects, featuredSlugs);
 
   return (
     <section id="work" className="editorial-work" aria-labelledby="work-title">
