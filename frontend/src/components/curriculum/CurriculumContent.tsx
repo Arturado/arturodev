@@ -2,20 +2,26 @@
 
 import { useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { contact, curriculumContent } from "./content";
+import { contact, curriculumContent, type CurriculumLocale } from "./content";
 
 function SectionHeading({ children, id }: { children: React.ReactNode; id: string }) {
   return <h2 id={id} className="cv-r2-section-heading">{children}</h2>;
 }
 
-export default function CurriculumContent() {
-  const { locale } = useLanguage();
+export default function CurriculumContent({ locale }: { locale: CurriculumLocale }) {
+  const { setLocale } = useLanguage();
   const content = curriculumContent[locale];
 
   useEffect(() => {
+    let active = true;
+    // Run after the provider restores its saved preference; this URL takes precedence here.
+    queueMicrotask(() => { if (active) setLocale(locale); });
     document.documentElement.lang = locale;
-    return () => { document.documentElement.lang = "es"; };
-  }, [locale]);
+    return () => {
+      active = false;
+      document.documentElement.lang = "es";
+    };
+  }, [locale, setLocale]);
 
   return (
     <div className="page-light cv-r2">

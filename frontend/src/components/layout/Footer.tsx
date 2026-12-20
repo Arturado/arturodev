@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { SiteConfig } from "@/data/config";
+import { getPublicContactEmail, type SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const navLinks = [
@@ -17,7 +17,7 @@ export default function Footer({ config }: { config: SiteConfig }) {
   const { t } = useLanguage();
   const year = new Date().getFullYear();
 
-  const email = config.site_email || "arturados@gmail.com";
+  const email = getPublicContactEmail(config);
   const socials = [
     {
       label: "LinkedIn",
