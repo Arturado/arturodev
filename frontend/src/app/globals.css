@@ -330,7 +330,7 @@ body:has(.public-site) { background: #F7F6F2; }
 .editorial-home section { padding: clamp(82px, 9vw, 136px) 0; }
 .editorial-home #about { padding-top: clamp(64px, 7vw, 96px); padding-bottom: clamp(64px, 7vw, 96px); }
 .editorial-home #about .section-head { margin-bottom: 34px; }
-.editorial-about-photo { border: 1px solid #E7E5DF; background: #EFEEE9; }
+.editorial-about-photo { position: relative; border: 1px solid #E7E5DF; background: #EFEEE9; }
 .editorial-home .section-head {
   align-items: end;
   gap: 24px 48px;

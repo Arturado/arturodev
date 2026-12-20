@@ -1,20 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import type { AboutData } from "@/data/about";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
+import { resolveAboutPhoto } from "./resolveAboutPhoto";
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 export default function AboutSection({ about }: { about: AboutData | null }) {
   const { t, locale } = useLanguage();
+  const [photoAspectRatio, setPhotoAspectRatio] = useState(1);
 
   const bio = about ? pick(about.bio, about.bioEn, locale) : "";
   if (!about || !bio.trim()) return null;
 
   const paragraphs = bio.split("\n\n").filter((p) => p.trim() !== "");
+  const photoSrc = resolveAboutPhoto(about.photoUrl);
 
   return (
     <section id="about">
@@ -33,16 +37,19 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE }}
           >
-            {about.photoUrl ? (
-              <div className="editorial-about-photo">
+            {photoSrc ? (
+              <div className="editorial-about-photo" style={{ aspectRatio: photoAspectRatio }}>
                 <Image
-                  src={about.photoUrl}
+                  src={photoSrc}
                   alt="Arturo Vasquez"
-                  width={1200}
-                  height={630}
+                  fill
                   quality={90}
                   sizes="(max-width: 1024px) 100vw, 45vw"
-                  style={{ display: "block", width: "100%", height: "auto", objectFit: "contain" }}
+                  style={{ objectFit: "contain" }}
+                  onLoad={(event) => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    if (naturalWidth && naturalHeight) setPhotoAspectRatio(naturalWidth / naturalHeight);
+                  }}
                 />
               </div>
             ) : (
