@@ -47,3 +47,11 @@
 - La foto de Sobre mí usa su proporción original 1200×630 y `object-fit: contain`; se redujeron los espacios de la sección.
 - `npm run build`, `npx tsc --noEmit`, ESLint focalizado y `npm test` (21/21) aprobaron. En navegador local se verificaron 1440×1000, 768×1024 y 390×844 sin desbordamiento, seis secciones, 18 proyectos publicados, controles anterior/siguiente, avance automático a los seis segundos y ausencia de avance con movimiento reducido. Las capturas de escritorio y móvil se actualizaron.
 - La preview de Vercel continúa protegida por SSO; estas capturas provienen de una compilación local con lecturas de la API pública. No se modificaron backend, contacto, CV ni datos.
+
+## R1.3 — Refinamiento visual
+
+- El hero usa Manrope semibold mediante `next/font/google`, con espaciado y altura de línea ajustados para ES/EN. Conserva el texto y los dos CTA; navbar y menú móvil siguen sin cambios.
+- El blog de la home toma hasta tres publicaciones públicas existentes. En escritorio dispone tres columnas, en tablet dos y en móvil una. Se mantienen fecha, extracto, imagen, enlace a cada artículo y enlace al blog completo. Hay una publicación pública en la API durante esta revisión; los casos con dos y tres se verificaron con dobles locales.
+- Se ajustaron jerarquía y contraste de especialidades y equilibrio del carrusel sin alterar sus controles, pausa, autoplay ni catálogo.
+- La imagen actualmente configurada en la API mide 1200×630 y el archivo original ya corta la parte superior de la cabeza. Se eliminó el contenedor con proporción fija y se muestra a tamaño intrínseco, sin otro recorte ni deformación. Para obtener el retrato vertical completo se necesita el archivo original, que no está en el repositorio.
+- Validación local: build, TypeScript, lint focalizado y 25/25 pruebas frontend aprobados. Revisados 1440×1000, 768×1024 y 390×844 sin overflow horizontal; seis secciones, carrusel de cinco proyectos, navegación y ES/EN. Capturas de escritorio y móvil actualizadas.

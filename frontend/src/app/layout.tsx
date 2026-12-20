@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, Inter, JetBrains_Mono, DM_Sans, Instrument_Serif } from "next/font/google";
+import { Sora, Inter, JetBrains_Mono, DM_Sans, Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 
@@ -20,6 +20,7 @@ const mono = JetBrains_Mono({
 });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-editorial-body", display: "swap" });
 const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-editorial-accent", display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-hero", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://arturodev.info"),
@@ -81,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="es"
-      className={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable}`}
+      className={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable}`}
     >
       <body>
         <LanguageProvider>{children}</LanguageProvider>

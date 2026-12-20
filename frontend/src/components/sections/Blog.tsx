@@ -7,6 +7,7 @@ import type { Post } from "@/data/posts";
 import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
+import { selectHomePosts } from "./selectHomePosts";
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
@@ -22,7 +23,7 @@ export default function Blog({
   config?: SiteConfig;
 }) {
   const { t, locale } = useLanguage();
-  const latest = posts.filter((post) => post.published).slice(0, 3);
+  const latest = selectHomePosts(posts);
 
   if (config?.show_blog === "false") return null;
 
