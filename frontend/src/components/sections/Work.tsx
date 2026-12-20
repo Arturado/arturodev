@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/data/projects";
@@ -16,13 +17,13 @@ const featuredSlugs = [
   "unoexpress-panama",
 ];
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({ project, index, lead = false }: { project: Project; index: number; lead?: boolean }) {
   const { t, locale } = useLanguage();
   const name = pick(project.name, project.nameEn, locale);
   const description = pick(project.description, project.descriptionEn, locale);
 
   return (
-    <article className={`editorial-project ${index === 0 ? "editorial-project-lead" : ""}`}>
+    <article className={`editorial-project ${lead ? "editorial-project-lead" : ""}`}>
       <Link href={`/portfolio/${project.slug}`} className="editorial-project-link">
         <div className="editorial-project-image">
           {project.image ? (
@@ -31,7 +32,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               alt=""
               fill
               quality={90}
-              sizes={index === 0 ? "(max-width: 800px) 100vw, 60vw" : "(max-width: 800px) 100vw, 50vw"}
+              sizes={lead ? "(max-width: 800px) 100vw, 60vw" : "(max-width: 800px) 100vw, 50vw"}
               className="object-contain"
             />
           ) : (
@@ -59,9 +60,25 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 export default function Work({ projects, config }: { projects: Project[]; config?: SiteConfig }) {
   const { t } = useLanguage();
-  if (config?.show_portfolio === "false") return null;
-
+  const [active, setActive] = useState(0);
+  const [interacting, setInteracting] = useState(false);
+  const [pausedByUser, setPausedByUser] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const { selection, remaining } = selectFeaturedProjects(projects, featuredSlugs);
+  useEffect(() => {
+    if (interacting || pausedByUser || reducedMotion || selection.length < 2) return;
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % selection.length), 6000);
+    return () => window.clearInterval(timer);
+  }, [interacting, pausedByUser, reducedMotion, selection.length]);
+  const show = (offset: number) => setActive((current) => (current + offset + selection.length) % selection.length);
+  if (config?.show_portfolio === "false") return null;
 
   return (
     <section id="work" className="editorial-work" aria-labelledby="work-title">
@@ -77,12 +94,33 @@ export default function Work({ projects, config }: { projects: Project[]; config
         {selection.length === 0 ? (
           <p>{t("work.empty")}</p>
         ) : (
-          <div className="editorial-project-grid">
-            {selection.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}
+          <div
+            className="editorial-featured-carousel"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={t("work.title")}
+            onMouseEnter={() => setInteracting(true)}
+            onMouseLeave={() => setInteracting(false)}
+            onFocusCapture={() => setInteracting(true)}
+            onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
+            onTouchStart={() => setInteracting(true)}
+            onTouchEnd={() => setInteracting(false)}
+          >
+            <div className="editorial-featured-frame" aria-live="off">
+              <ProjectCard project={selection[active] ?? selection[0]} index={active} lead />
+            </div>
+            <div className="editorial-carousel-controls">
+              <span aria-live="off">{String(active + 1).padStart(2, "0")} / {String(selection.length).padStart(2, "0")}</span>
+              <div>
+                <button type="button" aria-label={t("work.previous")} onClick={() => show(-1)}>←</button>
+                <button type="button" aria-label={pausedByUser ? t("work.play") : t("work.pause")} aria-pressed={pausedByUser} onClick={() => setPausedByUser((paused) => !paused)}>{pausedByUser ? "▶" : "Ⅱ"}</button>
+                <button type="button" aria-label={t("work.next")} onClick={() => show(1)}>→</button>
+              </div>
+            </div>
           </div>
         )}
 
-        {remaining.length > 0 && (
+        {selection.length > 0 && (
           <details className="editorial-all-projects">
             <summary>
               <span className="when-closed">{t("work.viewall")}</span>
@@ -90,8 +128,8 @@ export default function Work({ projects, config }: { projects: Project[]; config
               <span aria-hidden="true">↘</span>
             </summary>
             <div className="editorial-project-grid editorial-project-grid-more">
-              {remaining.map((project, index) => (
-                <ProjectCard key={project.id} project={project} index={selection.length + index} />
+              {[...selection, ...remaining].map((project, index) => (
+                <ProjectCard key={project.id} project={project} index={index} />
               ))}
             </div>
           </details>

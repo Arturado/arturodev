@@ -29,3 +29,19 @@ test("uses the published catalog when no priority slug exists", () => {
   ]);
   assert.deepEqual(remaining.map((project) => project.id), ["other-d"]);
 });
+
+test("keeps SkiTotal first and all five preferred projects in priority order", () => {
+  const catalog = [
+    { id: "other", slug: "other", published: true },
+    { id: "upa", slug: "upa-chile", published: true },
+    { id: "uno", slug: "unoexpress-panama", published: true },
+    { id: "ski", slug: "skitotal", published: true },
+    { id: "enex", slug: "enex-chile", published: true },
+    { id: "bizzarro", slug: "joyeria-bizarro-mexico", published: true },
+  ];
+  const { selection, remaining } = selectFeaturedProjects(catalog, [
+    "skitotal", "joyeria-bizarro-mexico", "enex-chile", "upa-chile", "unoexpress-panama",
+  ]);
+  assert.deepEqual(selection.map((project) => project.id), ["ski", "bizzarro", "enex", "upa", "uno"]);
+  assert.deepEqual(remaining.map((project) => project.id), ["other"]);
+});

@@ -8,7 +8,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 const links = [
   { key: "nav.work", href: "/#work" },
   { key: "nav.stack", href: "/#stack" },
-  { key: "nav.experience", href: "/#experiencia" },
   { key: "nav.about", href: "/#about" },
   { key: "nav.journal", href: "/#blog" },
   { key: "nav.resume", href: "/curriculum" },
