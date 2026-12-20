@@ -19,6 +19,12 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
   return (
     <section id="about">
       <div className="container">
+        <div className="section-head">
+          <div>
+            <div className="section-num">{t("about.pre")}</div>
+            <h2 className="section-title">{t("about.title")}</h2>
+          </div>
+        </div>
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <motion.div
             className="lg:col-span-5"
@@ -72,18 +78,6 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
           >
-            <p
-              className="mb-6"
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 12,
-                letterSpacing: "0.12em",
-                color: "var(--fg-faint)",
-              }}
-            >
-              {t("about.pre")}
-            </p>
-
             <div style={{ color: "var(--fg-mute)", fontSize: 16, lineHeight: 1.75, maxWidth: "60ch" }}>
               {paragraphs.map((p, i) => (
                 <p key={i} className={i > 0 ? "mt-4" : ""}>
@@ -93,30 +87,9 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
             </div>
 
             {about.available && (
-              <div
-                className="mt-8 inline-flex items-center gap-2 rounded-full px-4 py-2"
-                style={{
-                  background: "rgba(74, 222, 128, 0.1)",
-                  border: "1px solid rgba(74, 222, 128, 0.3)",
-                }}
-              >
-                <span className="relative flex h-2 w-2">
-                  <span
-                    className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
-                    style={{ background: "#4ade80" }}
-                  />
-                  <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: "#4ade80" }} />
-                </span>
-                <span
-                  style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: 12,
-                    letterSpacing: "0.06em",
-                    color: "#4ade80",
-                  }}
-                >
-                  {t("contact.available")}
-                </span>
+              <div className="editorial-availability">
+                <span aria-hidden="true" />
+                {t("contact.available")}
               </div>
             )}
           </motion.div>
