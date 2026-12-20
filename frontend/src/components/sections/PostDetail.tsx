@@ -54,7 +54,7 @@ export default function PostDetail({
             }}
           >
             <Link href="/" className="transition-colors hover:text-[var(--fg)]">
-              Home
+              {t("nav.home")}
             </Link>
             <span aria-hidden>/</span>
             <Link href="/blog" className="transition-colors hover:text-[var(--fg)]">

@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 const links = [
   { key: "nav.work", href: "/#work" },
   { key: "nav.stack", href: "/#stack" },
-  { key: "nav.experience", href: "/#experiencia" },
+  { key: "nav.about", href: "/#about" },
   { key: "nav.journal", href: "/#blog" },
   { key: "nav.resume", href: "/curriculum" },
   { key: "nav.contact", href: "/#contacto" },
@@ -55,7 +55,7 @@ export default function Navbar() {
           <button
             className="lang-toggle"
             onClick={toggleLocale}
-            aria-label="Cambiar idioma"
+            aria-label={t("nav.languageToggle")}
           >
             {locale === "es" ? "EN" : "ES"}
           </button>
@@ -63,9 +63,9 @@ export default function Navbar() {
             {t("nav.cta")} <span className="arrow">→</span>
           </Link>
           <button
-            className="flex min-[860px]:hidden flex-col justify-center gap-[5px] w-9 h-9"
+            className="flex min-[1180px]:hidden flex-col justify-center gap-[5px] w-9 h-9"
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label="Menú"
+            aria-label={menuOpen ? t("nav.menuClose") : t("nav.menuOpen")}
             aria-expanded={menuOpen}
           >
             <motion.span
@@ -83,7 +83,7 @@ export default function Navbar() {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            className="fixed inset-0 z-[90] min-[860px]:hidden"
+            className="fixed inset-0 z-[90] min-[1180px]:hidden"
             style={{ background: "var(--bg)" }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

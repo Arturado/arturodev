@@ -94,7 +94,7 @@ export default function Experience({
                         padding: 0,
                       }}
                     >
-                      {expanded[item.id] ? "Leer menos ↑" : "Leer más →"}
+                      {expanded[item.id] ? t("experience.readLess") : t("experience.readMore")}
                     </button>
                   )}
                   {item.techs.length > 0 && (
