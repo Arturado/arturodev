@@ -29,7 +29,7 @@
 
 - Las capturas proceden de una instancia local con lecturas públicas de la API; no son una preview de Vercel ni una prueba de producción del nuevo diseño.
 - El contenido, las imágenes y las opciones de visibilidad siguen dependiendo de los registros publicados en la API. Si faltan los cinco candidatos, la portada usa hasta cinco proyectos publicados disponibles; el catálogo completo continúa accesible.
-- La rama conserva temporalmente `frontend/vercel.json` para permitir el build de preview solo en esta rama; Vercel sigue protegiendo el acceso a la URL con SSO. No se ha integrado el PR.
+- La configuración temporal de preview se retiró en el cierre de R1. Vercel protegió la URL de preview con SSO durante la revisión.
 
 ## R1.1 — Pulido antes del merge
 
@@ -55,3 +55,10 @@
 - Se ajustaron jerarquía y contraste de especialidades y equilibrio del carrusel sin alterar sus controles, pausa, autoplay ni catálogo.
 - La imagen configurada en la API medía 1200×630 y ya cortaba la cabeza en origen. Se incorporó la foto completa facilitada por el usuario como `frontend/public/images/arturo-portrait.webp` (640×640; el archivo entregado tenía extensión `.jpg` pero formato WEBP). Solo reemplaza la URL pública recortada actual: una foto posterior configurada en el panel seguirá utilizándose. El contenedor toma la proporción intrínseca al cargar, con `object-fit: contain`, sin recorte ni deformación.
 - Validación local: build, TypeScript, lint focalizado y 27/27 pruebas frontend aprobados. Revisados 1440×1000, 768×1024 y 390×844 sin desbordamiento horizontal; seis secciones, carrusel de cinco proyectos, navegación y ES/EN. El retrato servido mantiene proporción 1:1 en escritorio (517×517) y móvil (348×348), sin recorte. Las pruebas comprueban que una futura foto administrativa siga vigente. Capturas de portada y de Sobre mí actualizadas en `docs/redesign/`.
+
+## R1-CLOSE — Integración aprobada
+
+- El propietario aprobó la revisión visual de R1.3. Las mejoras estéticas menores quedan diferidas.
+- Se retiró exclusivamente `frontend/vercel.json`, archivo añadido en R1 para habilitar la preview de la rama. No existía en la base del PR.
+- Estado final de la portada: seis secciones; hero estático bilingüe, carrusel de cinco proyectos publicados, cuatro capacidades técnicas, Sobre mí con retrato completo, hasta tres artículos y contacto. La experiencia permanece en `/curriculum`.
+- Validación previa a la integración: build, TypeScript, 27/27 pruebas frontend y lint focalizado aprobados. Los avisos de múltiples lockfiles y Edge Runtime en build son previos a este cierre.
