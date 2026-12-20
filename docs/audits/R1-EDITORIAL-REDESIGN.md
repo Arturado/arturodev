@@ -9,7 +9,7 @@
 ## Decisiones de diseño
 
 - La portada usa `#F7F6F2`, `#191919`, `#E7E5DF` y `#315C50`. Georgia aporta contraste editorial a titulares; Inter y JetBrains Mono existentes conservan la lectura y la jerarquía de datos.
-- El hero es estático y bilingüe con el texto aprobado, una marca tipográfica y dos enlaces. La portada deja de consultar y mostrar slides; el componente antiguo, los modelos, endpoints y el panel de slides permanecen disponibles.
+- El hero es estático y bilingüe con el texto aprobado y dos enlaces. La portada deja de consultar y mostrar slides; el componente antiguo, los modelos, endpoints y el panel de slides permanecen disponibles.
 - La selección de proyectos usa exclusivamente registros públicos con `published:true`. Se priorizan `skitotal`, `joyeria-bizarro-mexico`, `enex-chile`, `upa-chile` y `unoexpress-panama` cuando están presentes. Las tarjetas muestran campos existentes, sin métricas ni responsabilidades nuevas. El resto del catálogo se abre con un control `details` y todas las páginas de detalle conservan sus enlaces.
 - Orden: hero, proyectos, especialidades, experiencia, sobre mí, blog y contacto. Las secciones existentes siguen respetando su configuración de visibilidad. La sección GitHub ya no ocupa espacio en portada; su componente y fuentes no se borraron.
 - El tema claro se limita a `.public-site`, fuera del panel administrativo. Se mantienen el formulario y la API de contacto, la autenticación, las preferencias de idioma, el SEO y la navegación. Se añadieron enlaces a “Sobre mí” y etiquetas de navegación/breadcrumb ES/EN.
@@ -29,4 +29,12 @@
 
 - Las capturas proceden de una instancia local con lecturas públicas de la API; no son una preview de Vercel ni una prueba de producción del nuevo diseño.
 - El contenido, las imágenes y las opciones de visibilidad siguen dependiendo de los registros publicados en la API. Si faltan los cinco candidatos, la portada usa hasta cinco proyectos publicados disponibles; el catálogo completo continúa accesible.
-- Las reglas actuales de Vercel cancelan los builds de ramas de revisión. Se solicitará preview solo si la configuración ya la permite; no se cambiará Vercel ni se integrará el PR en R1.
+- La rama conserva temporalmente `frontend/vercel.json` para permitir el build de preview solo en esta rama; Vercel sigue protegiendo el acceso a la URL con SSO. No se ha integrado el PR.
+
+## R1.1 — Pulido antes del merge
+
+- Se retiraron el monograma AV, el panel verde y la franja de identificación repetida. El navbar mantiene el nombre y el rol profesional; el menú móvil no cambió. El hero centra el titular, la descripción y los dos CTA, con menos espacio antes de proyectos.
+- Las capturas de proyectos mantienen proporción 16:10 y se muestran completas con `object-contain`, sin ampliación al pasar el cursor. SkiTotal conserva el puesto principal. Metadatos y etiquetas técnicas tienen mayor tamaño y contraste.
+- La selección prioriza los cinco slugs indicados y completa los huecos con otros proyectos publicados hasta llegar a cinco, si hay suficientes. Nunca incorpora borradores y mantiene el resto en el catálogo desplegable.
+- `npm run build`, `npx tsc --noEmit`, `npm test` (20/20) y ESLint focalizado en los componentes y la utilidad modificados: aprobados. Dos pruebas nuevas cubren la prioridad, el relleno y la exclusión de borradores.
+- Revisión local con lecturas públicas de la API: 1440×1000, 768×1024 y 390×844, sin desbordamiento horizontal; cinco destacados, 18 proyectos en total, siete secciones, ES/EN y menú móvil operativo. Se actualizaron `docs/redesign/r1-desktop.png` y `docs/redesign/r1-mobile.png`.
