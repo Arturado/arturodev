@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import CurriculumContent from "@/components/curriculum/CurriculumContent";
+import { curriculumLocaleFromQuery, curriculumMetadata } from "@/components/curriculum/seo";
 
-export const metadata: Metadata = {
-  title: { absolute: "Arturo Vásquez — Senior Full-Stack Developer | Curriculum" },
-  description:
-    "Currículum y resume de Arturo Vásquez, Senior Full-Stack Developer especializado en e-commerce e integraciones, con más de 10 años en desarrollo web.",
-};
+type Props = { searchParams: Promise<{ lang?: string | string[] }> };
 
-export default function CurriculumPage() {
-  return <CurriculumContent />;
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return curriculumMetadata(curriculumLocaleFromQuery((await searchParams).lang));
+}
+
+export default async function CurriculumPage({ searchParams }: Props) {
+  const locale = curriculumLocaleFromQuery((await searchParams).lang);
+  return <CurriculumContent locale={locale} />;
 }

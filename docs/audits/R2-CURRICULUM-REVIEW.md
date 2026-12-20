@@ -39,3 +39,11 @@ Los archivos bajo `frontend/public` coinciden byte por byte con los aprobados po
 
 - Los PDF aprobados y la versión web son archivos separados; una futura edición profesional deberá actualizar ambos para mantenerlos sincronizados.
 - Las pruebas visuales y de descarga se realizaron localmente. No hubo push, PR, merge ni despliegue en R2.
+
+## R2-FIX01 — Correcciones previas a integración
+
+- El footer y la sección pública de contacto usan `hola@arturodev.info` cuando la configuración no entrega un correo. Se eliminó el Gmail de ambos fallbacks visibles; la configuración privada no cambió.
+- `/curriculum` conserva español y `/curriculum?lang=en` ofrece inglés. La página selecciona el contenido desde la URL y genera descripción, canonical, alternates y descripciones Open Graph/Twitter para el idioma solicitado. El selector del navbar actualiza la URL únicamente en Curriculum; en otras rutas conserva su comportamiento anterior. El idioma del documento se sincroniza en el cliente como antes.
+- Pruebas adicionales: fallback profesional, enlaces y archivos PDF, selección ES/EN desde query y metadatos bilingües. Resultado: **35/35** pruebas frontend; TypeScript, build y ESLint focalizado aprobados. `git diff --check` aprobado. Las alertas de múltiples lockfiles y Edge Runtime en build son anteriores a FIX01.
+- Comprobación local de la build: GET `/curriculum` y `/curriculum?lang=en` devolvieron HTTP 200, con descripción y canonical correctos en el HTML de cada URL. No se enviaron formularios ni solicitudes a producción.
+- Límite: el `<html lang>` inicial del layout global sigue siendo `es`; en la URL inglesa se actualiza a `en` tras hidratar. Cambiar el idioma del documento en el HTML servido requeriría adaptar el layout global, fuera del ajuste acotado de metadatos. La impresión y responsive se mantienen según la evidencia visual previa; no se añadieron pruebas de navegador automatizadas.

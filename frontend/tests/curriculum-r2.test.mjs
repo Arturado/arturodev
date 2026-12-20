@@ -3,6 +3,20 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { contact, curriculumContent } from "../src/components/curriculum/content.ts";
+import { getPublicContactEmail, PUBLIC_CONTACT_EMAIL } from "../src/data/config.ts";
+import { curriculumLocaleFromQuery, curriculumMetadata } from "../src/components/curriculum/seo.ts";
+
+test("public contact email falls back to the professional address", () => {
+  assert.equal(PUBLIC_CONTACT_EMAIL, "hola@arturodev.info");
+  assert.equal(getPublicContactEmail({ site_email: "" }), PUBLIC_CONTACT_EMAIL);
+  assert.equal(getPublicContactEmail({ site_email: "  " }), PUBLIC_CONTACT_EMAIL);
+  assert.equal(getPublicContactEmail({ site_email: "contacto@example.com" }), "contacto@example.com");
+  const footer = readFileSync(new URL("../src/components/layout/Footer.tsx", import.meta.url), "utf8");
+  const contactSection = readFileSync(new URL("../src/components/sections/Contact.tsx", import.meta.url), "utf8");
+  assert.match(footer, /getPublicContactEmail\(config\)/);
+  assert.match(contactSection, /getPublicContactEmail\(config\)/);
+  assert.doesNotMatch(footer + contactSection, /gmail\.com/i);
+});
 
 const approved = {
   es: { file: "Arturo-Vasquez-CV-R2-ES.pdf", alias: "Arturo-Vasquez-CV.pdf", sha256: "544419ef24f79b5735e7146182559d2edef5382b3e109e72fb2848ead2f0951b" },
@@ -33,3 +47,31 @@ for (const locale of ["es", "en"]) {
     }
   });
 }
+
+test("curriculum exposes both approved PDF download links", () => {
+  const page = readFileSync(new URL("../src/components/curriculum/CurriculumContent.tsx", import.meta.url), "utf8");
+  for (const { file } of Object.values(approved)) {
+    assert.match(page, new RegExp(`href="/${file.replaceAll(".", "\\.")}"`));
+    assert.match(page, new RegExp(`download="${file.replaceAll(".", "\\.")}"`));
+  }
+});
+
+test("curriculum query selects Spanish by default and English explicitly", () => {
+  assert.equal(curriculumLocaleFromQuery(undefined), "es");
+  assert.equal(curriculumLocaleFromQuery("es"), "es");
+  assert.equal(curriculumLocaleFromQuery("en"), "en");
+  assert.equal(curriculumLocaleFromQuery(["en", "es"]), "es");
+});
+
+test("curriculum metadata has localized descriptions and distinct canonical URLs", () => {
+  const es = curriculumMetadata("es");
+  const en = curriculumMetadata("en");
+  assert.match(es.description, /más de 10 años/);
+  assert.match(en.description, /over 10 years/);
+  assert.equal(es.alternates.canonical, "/curriculum");
+  assert.equal(en.alternates.canonical, "/curriculum?lang=en");
+  assert.equal(es.alternates.languages["en-US"], "/curriculum?lang=en");
+  assert.equal(en.openGraph.description, en.description);
+  assert.equal(en.twitter.description, en.description);
+  assert.notEqual(es.description, en.description);
+});

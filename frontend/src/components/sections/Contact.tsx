@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
-import type { SiteConfig } from "@/data/config";
+import { getPublicContactEmail, type SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 
@@ -28,7 +28,7 @@ export default function Contact({ config }: { config: SiteConfig }) {
   const [status, setStatus] = useState<Status>("idle");
   const [form, setForm] = useState({ name: "", email: "", service: "", message: "" });
 
-  const email = config.site_email || "arturados@gmail.com";
+  const email = getPublicContactEmail(config);
   const linkedin =
     config.social_linkedin || "https://www.linkedin.com/in/arturo-vasquez/";
   const github = config.social_github || "https://github.com/Arturado";

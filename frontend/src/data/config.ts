@@ -16,6 +16,12 @@ export type SiteConfig = {
   show_portfolio: string;
 };
 
+export const PUBLIC_CONTACT_EMAIL = 'hola@arturodev.info';
+
+export function getPublicContactEmail(config: Pick<SiteConfig, 'site_email'>): string {
+  return config.site_email?.trim() || PUBLIC_CONTACT_EMAIL;
+}
+
 export async function getConfig(): Promise<SiteConfig> {
   try {
     const res = await fetch(`${API}/config`, { cache: 'no-store' });
