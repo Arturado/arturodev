@@ -34,16 +34,15 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
             transition={{ duration: 0.6, ease: EASE }}
           >
             {about.photoUrl ? (
-              <div
-                className="relative overflow-hidden editorial-about-photo"
-              >
+              <div className="editorial-about-photo">
                 <Image
                   src={about.photoUrl}
                   alt="Arturo Vasquez"
-                  fill
+                  width={1200}
+                  height={630}
                   quality={90}
-                  sizes="(max-width: 768px) 100vw, 400px"
-                  style={{ objectFit: "contain" }}
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  style={{ display: "block", width: "100%", height: "auto", objectFit: "contain" }}
                 />
               </div>
             ) : (
