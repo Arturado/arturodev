@@ -1,5 +1,17 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+  ValidationPipe,
+} from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ContactService } from './contact.service';
+import { CreateContactDto } from './dto/create-contact.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('contact')
@@ -13,10 +25,21 @@ export class ContactController {
   }
 
   @Post()
-  create(@Body() body: any, @Req() req: any) {
-    console.log(`[Contact] Nueva solicitud desde IP: ${req.ip} - Email: ${body.email}`);
-    return this.contactService.create(body);
-}
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  create(
+    @Body(
+      new ValidationPipe({
+        expectedType: CreateContactDto,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        forbidUnknownValues: true,
+        transform: true,
+      }),
+    )
+    body: unknown,
+  ) {
+    return this.contactService.create(body as CreateContactDto);
+  }
 
   @Put(':id/read')
   @UseGuards(JwtAuthGuard)
