@@ -7,7 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 
 export default function ProjectDetail({ project }: { project: Project }) {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const name = pick(project.name, project.nameEn, locale);
   const description = pick(project.description, project.descriptionEn, locale);
   const longDescription = pick(project.longDescription, project.longDescriptionEn, locale);
@@ -26,11 +26,11 @@ export default function ProjectDetail({ project }: { project: Project }) {
         }}
       >
         <Link href="/" className="transition-colors hover:text-[var(--fg)]">
-          Home
+          {t("nav.home")}
         </Link>
         <span aria-hidden>/</span>
         <Link href="/#work" className="transition-colors hover:text-[var(--fg)]">
-          Work
+          {t("nav.work")}
         </Link>
         <span aria-hidden>/</span>
         <span style={{ color: "var(--fg-mute)" }}>{name}</span>
@@ -172,7 +172,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
             color: "var(--fg-mute)",
           }}
         >
-          ← Work
+          ← {t("nav.work")}
         </Link>
       </div>
     </article>
