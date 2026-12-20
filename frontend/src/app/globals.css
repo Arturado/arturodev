@@ -485,3 +485,74 @@ body:has(.public-site) { background: #F7F6F2; }
   .public-site *, .public-site *::before, .public-site *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
 }
+
+/* R2 — Curriculum. Scoped to the public CV route. */
+.cv-r2 { background: #F7F6F2; color: #191919; }
+.cv-r2-container { max-width: 1200px; padding-top: clamp(122px, 12vw, 165px); padding-bottom: clamp(70px, 8vw, 120px); }
+.cv-r2 section { padding: 0; }
+.cv-r2-intro { padding-bottom: 44px; border-bottom: 1px solid #B9BDB5; }
+.cv-r2-eyebrow { margin-bottom: 16px; color: #315C50; font: 600 12px/1.5 var(--font-mono); letter-spacing: 0.13em; text-transform: uppercase; }
+.cv-r2 h1 { font-family: var(--font-hero), var(--font-body), sans-serif; font-size: clamp(48px, 6vw, 80px); font-weight: 600; letter-spacing: -0.045em; line-height: 1.07; }
+.cv-r2-headline { max-width: 26ch; margin-top: 14px; font-family: var(--font-editorial-accent), Georgia, serif; font-size: clamp(28px, 3.5vw, 48px); line-height: 1.16; color: #315C50; }
+.cv-r2-contact { display: flex; flex-wrap: wrap; gap: 8px 20px; max-width: 980px; margin-top: 30px; color: #39443D; font-size: 14px; font-style: normal; line-height: 1.6; }
+.cv-r2-contact > * { overflow-wrap: anywhere; }
+.cv-r2-contact a:hover { color: #315C50; text-decoration: underline; text-underline-offset: 3px; }
+.cv-r2-downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+.cv-r2-downloads a { display: inline-flex; justify-content: space-between; gap: 24px; min-width: 210px; padding: 12px 17px; border: 1px solid #315C50; color: #315C50; font-size: 14px; font-weight: 600; }
+.cv-r2-downloads a:first-child { background: #315C50; color: #fff; }
+.cv-r2-downloads a:hover { background: #21483D; color: #fff; }
+.cv-r2-body { display: grid; gap: 55px; padding-top: 55px; }
+.cv-r2-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(35px, 6vw, 85px); }
+.cv-r2-section-heading { margin-bottom: 21px; padding-bottom: 10px; border-bottom: 1px solid #B9BDB5; color: #315C50; font: 600 12px/1.5 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.cv-r2-body p, .cv-r2-body li, .cv-r2-body dd { color: #3D4640; font-size: 15px; line-height: 1.7; }
+.cv-r2-overview > section:first-child p { max-width: 60ch; font-size: 17px; line-height: 1.75; }
+.cv-r2-skills { display: grid; gap: 13px; }
+.cv-r2-skills dt { font-size: 14px; font-weight: 700; color: #191919; }
+.cv-r2-skills dd { margin-top: 2px; }
+.cv-r2-job-list { display: grid; gap: 0; }
+.cv-r2-job { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.5fr); gap: 12px 34px; padding: 30px 0; border-bottom: 1px solid #E7E5DF; }
+.cv-r2-job:first-child { padding-top: 4px; }
+.cv-r2-job-header h3 { font-family: var(--font-hero), var(--font-body), sans-serif; font-size: clamp(23px, 2.5vw, 32px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; }
+.cv-r2-role { margin-top: 9px; color: #315C50 !important; font-weight: 600; }
+.cv-r2-period { margin-top: 9px; font: 500 12px/1.5 var(--font-mono) !important; color: #56615A !important; }
+.cv-r2-job ul { display: grid; gap: 10px; padding-left: 20px; list-style: disc; }
+.cv-r2-job li { padding-left: 2px; }
+.cv-r2-job li::marker { color: #315C50; }
+.cv-r2-note { grid-column: 2; margin-top: 4px; font-size: 13px !important; }
+.cv-r2-bottom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(35px, 6vw, 85px); }
+.cv-r2-earlier { display: grid; gap: 13px; padding-left: 18px; list-style: disc; }
+.cv-r2-earlier li::marker { color: #315C50; }
+.cv-r2-bottom > div { display: grid; align-content: start; gap: 30px; }
+@media (max-width: 800px) {
+  .cv-r2-overview, .cv-r2-bottom { grid-template-columns: 1fr; }
+  .cv-r2-job { grid-template-columns: 1fr; gap: 15px; }
+  .cv-r2-note { grid-column: 1; }
+}
+@media (max-width: 600px) {
+  .cv-r2-container { padding-top: 125px; padding-bottom: 80px; }
+  .cv-r2-intro { padding-bottom: 34px; }
+  .cv-r2-downloads { flex-direction: column; }
+  .cv-r2-downloads a { width: 100%; }
+  .cv-r2-body { gap: 42px; padding-top: 42px; }
+  .cv-r2-job { padding: 24px 0; }
+}
+@media print {
+  body:has(.cv-r2), .cv-r2 { background: #fff !important; color: #111 !important; }
+  body:has(.cv-r2) .nav, body:has(.cv-r2) .footer, .cv-r2-downloads { display: none !important; }
+  .cv-r2-container { max-width: none; padding: 0; }
+  .cv-r2-intro { padding-bottom: 12px; }
+  .cv-r2 h1 { font-size: 28pt; }
+  .cv-r2-headline { font-size: 16pt; }
+  .cv-r2-contact { margin-top: 10px; font-size: 8.5pt; }
+  .cv-r2-body { gap: 16px; padding-top: 16px; }
+  .cv-r2-overview, .cv-r2-bottom { gap: 20px; }
+  .cv-r2-body p, .cv-r2-body li, .cv-r2-body dd { font-size: 8.5pt; line-height: 1.35; }
+  .cv-r2-overview > section:first-child p { font-size: 9pt; line-height: 1.4; }
+  .cv-r2-skills { gap: 6px; }
+  .cv-r2-job { gap: 8px 20px; padding: 9px 0; break-inside: avoid-page; }
+  .cv-r2-job-header h3 { font-size: 13pt; }
+  .cv-r2-job ul { gap: 2px; }
+  .cv-r2-section-heading { margin-bottom: 7px; }
+  .cv-r2-bottom > div { gap: 15px; }
+  .cv-r2 a { text-decoration: none; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -16,6 +17,8 @@ const links = [
 
 export default function Navbar() {
   const { t, locale, setLocale } = useLanguage();
+  const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -26,7 +29,13 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleLocale = () => setLocale(locale === "es" ? "en" : "es");
+  const toggleLocale = () => {
+    const nextLocale = locale === "es" ? "en" : "es";
+    setLocale(nextLocale);
+    if (pathname === "/curriculum") {
+      router.replace(nextLocale === "en" ? "/curriculum?lang=en" : "/curriculum", { scroll: false });
+    }
+  };
 
   return (
     <>
