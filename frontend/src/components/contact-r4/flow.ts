@@ -5,6 +5,7 @@ export type BudgetAnswer = { mode: 'skip' | 'discuss' | 'range'; currency?: 'CLP
 export type ContactAnswer = { name: string; email: string; country: string; phone: string };
 export type Question = { id: string; type: 'single' | 'multiple' | 'text' | 'budget' | 'contact' | 'decision'; label: Localized; options?: readonly Option[]; min?: number; max?: number; required?: boolean };
 export type Option = { id: string; label: Localized };
+export type CommercialRange = Option & { min: number; max: number; status: 'draft' | 'approved' };
 export type Category = { id: string; label: Localized; intro: Localized; questions: readonly Question[] };
 export type Status = 'idle' | 'submitting' | 'accepted' | 'error';
 export type FlowState = { categoryId: string | null; answers: Record<string, Answer>; stepId: string; consent: boolean; urgencyMode: 'fast' | 'full' | null; status: Status; errors: string[] };
@@ -88,7 +89,20 @@ export const urgentQuestion: Question = q('urgent_choice','decision','¿Cómo pr
   o('fast','Describir la incidencia y compartir mis datos.','Describe the issue and share my contact details.'),
   o('full','Continuar el cuestionario completo.','Continue the full questionnaire.'),
 ]);
-export const budgetRanges: Record<string, { CLP: readonly Option[]; USD: readonly Option[] }> = Object.fromEntries(categories.map(c => [c.id, { CLP: [], USD: [] }]));
+// Draft amounts belong here after editorial review. Only approved ranges may be shown to visitors.
+export const budgetCatalog: Record<string, { CLP: readonly CommercialRange[]; USD: readonly CommercialRange[] }> = {
+  online_store: { CLP: [], USD: [] },
+  integration_automation: { CLP: [], USD: [] },
+  custom_software: { CLP: [], USD: [] },
+  audit_modernization: { CLP: [], USD: [] },
+  other_need: { CLP: [], USD: [] },
+};
+export const budgetRanges: Record<string, { CLP: readonly Option[]; USD: readonly Option[] }> = Object.fromEntries(
+  Object.entries(budgetCatalog).map(([categoryId, currencies]) => [categoryId, {
+    CLP: currencies.CLP.filter(range => range.status === 'approved'),
+    USD: currencies.USD.filter(range => range.status === 'approved'),
+  }]),
+);
 
 export const initialState: FlowState = { categoryId: null, answers: {}, stepId: 'category', consent: false, urgencyMode: null, status: 'idle', errors: [] };
 export const categoryById = (id: string | null) => categories.find(c => c.id === id);
@@ -168,7 +182,7 @@ export function summary(state: FlowState, locale: Locale): { id: string; questio
     let answer: string;
     if (Array.isArray(value)) answer = value.map(v => question.options?.find(o => o.id === v)?.label[locale] ?? v).join(', ');
     else if (typeof value === 'string') answer = question.options?.find(o => o.id === value)?.label[locale] ?? value;
-    else if ('mode' in value) answer = value.mode === 'discuss' ? (locale === 'es' ? 'Prefiero conversarlo.' : "I'd rather discuss it.") : value.mode === 'skip' ? (locale === 'es' ? 'Omitido' : 'Skipped') : `${value.currency} ${value.rangeId}`;
+    else if ('mode' in value) answer = value.mode === 'discuss' ? (locale === 'es' ? 'Prefiero conversarlo.' : "I'd rather discuss it.") : value.mode === 'skip' ? (locale === 'es' ? 'No tengo un presupuesto definido' : 'I do not have a defined budget') : `${value.currency} ${value.rangeId}`;
     else answer = [value.name, value.email, value.country, value.phone].filter(Boolean).join(' · ');
     return { id, question: question.label[locale], answer };
   });

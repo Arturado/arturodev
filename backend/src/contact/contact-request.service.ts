@@ -53,7 +53,21 @@ export class ContactRequestService {
           locale: normalized.locale,
           clientRequestId: input.clientRequestId.toLowerCase(),
           contentHash,
-          requestData: normalized.payload as Prisma.InputJsonObject,
+          requestData: {
+            ...normalized.payload,
+            ...(normalized.contact.country || normalized.contact.phone
+              ? {
+                  contact: {
+                    ...(normalized.contact.country
+                      ? { country: normalized.contact.country }
+                      : {}),
+                    ...(normalized.contact.phone
+                      ? { phone: normalized.contact.phone }
+                      : {}),
+                  },
+                }
+              : {}),
+          },
           consentVersion: 'r4-v1',
           consentAcceptedAt: new Date(),
           notificationStatus: 'pending',

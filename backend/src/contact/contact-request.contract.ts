@@ -290,7 +290,10 @@ function normalizeProject(
     )
   )
     invalid();
-  let budget: { mode: 'discuss'; currency?: 'CLP' | 'USD' } | undefined;
+  let budget:
+    | { mode: 'discuss'; currency?: 'CLP' | 'USD' }
+    | { mode: 'skip' }
+    | undefined;
   if (payload.budget !== undefined && payload.budget !== null) {
     if (!record(payload.budget)) invalid();
     const choice = payload.budget as Record<string, unknown>;
@@ -310,6 +313,7 @@ function normalizeProject(
           ? { currency: choice.currency as 'CLP' | 'USD' }
           : {}),
       };
+    if (choice.mode === 'skip') budget = { mode: 'skip' };
   }
   return {
     categoryId,

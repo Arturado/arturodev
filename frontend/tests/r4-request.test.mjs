@@ -51,3 +51,12 @@ test('retry keeps the same UUID for unchanged content; WhatsApp only has a short
   assert.match(url, /^https:\/\/wa\.me\/56912345678\?text=/);
   assert.equal(url.includes('visitor@example.test'), false);
 });
+
+test('undefined budget is optional and the explicit no-budget choice survives submission', () => {
+  let state = reduceFlow(initialState, { type: 'chooseCategory', id: 'other_need' });
+  for (const [id, value] of Object.entries({ other_topic: 'web', other_help: 'project', other_stage: 'exploring', description: 'A detailed and valid project description.', timeframe: 'month', contact: { name: 'Visitor', email: 'visitor@example.test', country: '', phone: '' } })) state = reduceFlow(state, { type: 'setAnswer', id, value });
+  state = reduceFlow(state, { type: 'setConsent', value: true });
+  assert.equal(projectRequest(state, 'es', '00000000-0000-4000-8000-000000000004', 'token').payload.budget, undefined);
+  state = reduceFlow(state, { type: 'setAnswer', id: 'budget', value: { mode: 'skip' } });
+  assert.deepEqual(projectRequest(state, 'es', '00000000-0000-4000-8000-000000000005', 'token').payload.budget, { mode: 'skip' });
+});
