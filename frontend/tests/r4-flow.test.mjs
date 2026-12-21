@@ -52,8 +52,8 @@ test('consent and simulated accept/fail/retry states',()=>{
  s=answer(s,'contact',{name:'Visitor',email:'visitor@example.invalid',country:'',phone:''});assert.deepEqual(Object.keys(validateAll(s)),['review']);s=reduceFlow(s,{type:'submit'});assert.equal(s.status,'idle');
  s=reduceFlow(s,{type:'setConsent',value:true});s=reduceFlow(s,{type:'submit'});assert.equal(s.status,'submitting');assert.equal(reduceFlow(s,{type:'next'}).status,'submitting');s=reduceFlow(s,{type:'fail'});assert.equal(s.status,'error');s=reduceFlow(s,{type:'submit'});s=reduceFlow(s,{type:'accept'});assert.equal(s.status,'accepted');
 });
-test('demo route is development-only and legacy contact remains wired',()=>{
+test('preview route is branch-scoped and home activates R4 while S2 remains available',()=>{
  const page=readFileSync(new URL('../src/app/r4-preview/page.tsx',import.meta.url),'utf8');assert.match(page,/r4PreviewAllowed\(process\.env\)/);assert.match(page,/force-dynamic/);
- const home=readFileSync(new URL('../src/app/(public)/page.tsx',import.meta.url),'utf8');assert.match(home,/import Contact from/);assert.doesNotMatch(home,/ConversationDemo/);
+ const home=readFileSync(new URL('../src/app/(public)/page.tsx',import.meta.url),'utf8');assert.match(home,/import ConversationDemo from/);assert.doesNotMatch(home,/import Contact from/);
  const legacy=readFileSync(new URL('../src/components/sections/Contact.tsx',import.meta.url),'utf8');assert.match(legacy,/fetch\("\/api\/contact"/);
 });
