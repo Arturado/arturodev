@@ -32,8 +32,8 @@ export default function Navbar() {
   const toggleLocale = () => {
     const nextLocale = locale === "es" ? "en" : "es";
     setLocale(nextLocale);
-    if (pathname === "/curriculum") {
-      router.replace(nextLocale === "en" ? "/curriculum?lang=en" : "/curriculum", { scroll: false });
+    if (pathname === "/curriculum" || pathname === "/privacidad") {
+      router.replace(nextLocale === "en" ? `${pathname}?lang=en` : pathname, { scroll: false });
     }
   };
 

@@ -70,12 +70,31 @@ model Category {
 }
 
 model Contact {
-  id        String   @id @default(cuid())
-  name      String
-  email     String
-  message   String
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id                     String    @id @default(cuid())
+  name                   String
+  email                  String
+  message                String
+  read                   Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  kind                   String?
+  schemaVersion          Int?
+  categoryId             String?
+  locale                 String?
+  clientRequestId        String?   @unique
+  contentHash            String?
+  requestData            Json?
+  consentVersion         String?
+  consentAcceptedAt      DateTime?
+  notificationStatus     String?
+  notificationAttempts   Int       @default(0)
+  notificationNextAt     DateTime?
+  notificationLeaseId    String?
+  notificationLeaseUntil DateTime?
+  notificationProviderId String?
+  notificationLastCode   String?
+  deletedAt              DateTime?
+
+  @@index([notificationStatus, notificationNextAt])
 }
 
 model User {

@@ -16,7 +16,7 @@ function isAllowedHostname(hostname: string): boolean {
 
 export async function verifyRecaptcha(
   token: string,
-  expectedAction: 'comment' | 'contact',
+  expectedAction: 'comment' | 'contact' | 'contact_project' | 'contact_call',
   minimumScore = 0.5,
 ): Promise<boolean> {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
