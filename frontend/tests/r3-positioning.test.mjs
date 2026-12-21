@@ -30,7 +30,7 @@ test("R3 editorial content has five bilingual services, two modes and four steps
 
 test("R3 home keeps project, recruiter and client routes and section order", () => {
   const page = source("app/(public)/page.tsx");
-  const order = ["<Hero />", "<Work ", "<Services />", "<Collaboration />", "<AboutSection ", "<Blog ", "<Contact "];
+  const order = ["<Hero />", "<Work ", "<Services />", "<Collaboration />", "<AboutSection ", "<Blog ", "<ConversationDemo />"];
   assert.ok(order.every((part, index) => page.indexOf(part) > (index ? page.indexOf(order[index - 1]) : -1)));
   const hero = source("components/sections/Hero.tsx");
   assert.match(hero, /href="#contacto"/);
