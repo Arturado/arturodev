@@ -45,7 +45,7 @@ test('retry keeps the same UUID for unchanged content; WhatsApp only has a short
   const first = requestIdentity(null, 'same content', () => 'first-id');
   assert.equal(requestIdentity(first, 'same content', () => 'second-id').id, 'first-id');
   assert.equal(requestIdentity(first, 'changed', () => 'second-id').id, 'second-id');
-  assert.equal(whatsappUrl(undefined, 'es'), null);
+  assert.match(whatsappUrl(undefined, 'es'), /^https:\/\/wa\.me\/56920145138\?text=/);
   assert.equal(whatsappUrl('invalid', 'es'), null);
   const url = whatsappUrl('+56912345678', 'en');
   assert.match(url, /^https:\/\/wa\.me\/56912345678\?text=/);
