@@ -198,6 +198,9 @@ describe('Contact HTTP validation and persistence', () => {
         message: true,
         read: true,
         createdAt: true,
+        kind: true,
+        categoryId: true,
+        requestData: true,
       },
     });
     await http()

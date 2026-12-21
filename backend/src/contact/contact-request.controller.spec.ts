@@ -24,6 +24,7 @@ const prisma = {
           contentHash: string;
           notificationStatus: string;
           kind: string;
+          requestData: unknown;
         };
       }) => {
         if (saved.has(data.clientRequestId)) {
@@ -168,6 +169,22 @@ describe('R4 contact request HTTP contract', () => {
       ).toBe('pending');
     },
   );
+
+  it('preserves optional phone and an undefined budget choice without changing historical columns', async () => {
+    const original = project('online_store');
+    const body = {
+      ...original,
+      contact: { ...original.contact, phone: '+56912345678' },
+      payload: { ...original.payload, budget: { mode: 'skip' } },
+    };
+    await post(body).expect(202);
+    expect(
+      prisma.contact.create.mock.calls[0][0].data.requestData,
+    ).toMatchObject({
+      contact: { phone: '+56912345678' },
+      budget: { mode: 'skip' },
+    });
+  });
 
   it('accepts a call with its own captcha action', async () => {
     captcha.mockImplementation(() =>

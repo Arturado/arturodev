@@ -24,8 +24,8 @@ export function projectRequest(state: FlowState, locale: Locale, clientRequestId
       categoryId: state.categoryId, path: fast ? 'fast' : 'full', answers,
       description: String(applicable.description).trim(),
       ...(!fast ? { timeframeId: applicable.timeframe } : {}),
-      ...(!fast && budget && typeof budget === 'object' && !Array.isArray(budget) && 'mode' in budget && budget.mode === 'discuss'
-        ? { budget: { mode: 'discuss', ...(budget.currency ? { currency: budget.currency } : {}) } } : {}),
+      ...(!fast && budget && typeof budget === 'object' && !Array.isArray(budget) && 'mode' in budget && (budget.mode === 'discuss' || budget.mode === 'skip')
+        ? { budget: budget.mode === 'discuss' ? { mode: 'discuss', ...(budget.currency ? { currency: budget.currency } : {}) } : { mode: 'skip' } } : {}),
     },
   };
 }

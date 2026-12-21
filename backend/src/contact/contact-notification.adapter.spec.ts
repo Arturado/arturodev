@@ -59,6 +59,7 @@ describe('R4 Resend notification adapter', () => {
         locale === 'es' ? 'Nueva solicitud' : 'New project',
       );
       expect(body.text).toContain('A fictional store request');
+      expect(body.text).not.toContain('"answers"');
     },
   );
 
@@ -84,6 +85,38 @@ describe('R4 Resend notification adapter', () => {
       adapter(http).send({ ...contact, email: 'bad\r\nBcc:example.invalid' }),
     ).rejects.toMatchObject({ code: 'invalid_record', permanent: true });
     expect(http).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses readable labels, phone, timeframe and list items without rendering HTML', async () => {
+    const http = jest.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ id: 'provider-fixture-id' }), {
+          status: 200,
+        }),
+      ),
+    );
+    await adapter(http).send({
+      ...contact,
+      requestData: {
+        description: '<script>Text is escaped by plain-text transport</script>',
+        timeframeId: 'month',
+        budget: { mode: 'skip' },
+        contact: { phone: '+56912345678' },
+        answers: { store_features: ['payments', 'shipping'] },
+      },
+    });
+    const body = JSON.parse(
+      (http.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    ) as Record<string, unknown>;
+    expect(body).not.toHaveProperty('html');
+    expect(body.text).toContain('Teléfono:\n  +56912345678');
+    expect(body.text).toContain('Plazo:\n  Durante el próximo mes.');
+    expect(body.text).toContain(
+      'Presupuesto:\n  No tengo un presupuesto definido',
+    );
+    expect(body.text).toContain('Pagos online.\n  Despachos y logística.');
+    expect(body.text).not.toContain('"store_features"');
   });
 
   it.each([

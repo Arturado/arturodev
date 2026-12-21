@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { categories, commonQuestions, initialState, progressState, reduceFlow, visibleSteps, validateStep, validateAll, applicableAnswers, summary, budgetRanges } from '../src/components/contact-r4/flow.ts';
+import { categories, commonQuestions, initialState, progressState, reduceFlow, visibleSteps, validateStep, validateAll, applicableAnswers, summary, budgetCatalog, budgetRanges } from '../src/components/contact-r4/flow.ts';
 const choose = id => reduceFlow(initialState, { type: 'chooseCategory', id });
 const answer = (state,id,value) => reduceFlow(state,{type:'setAnswer',id,value});
 for (const [id,count] of [['online_store',4],['integration_automation',4],['custom_software',4],['audit_modernization',4],['other_need',3]]) test(`${id}: approved bilingual questions`, () => {
@@ -46,6 +46,11 @@ test('description, timeframe, contact and optional budget validation',()=>{
  assert.ok(validateStep(s,'timeframe').length);s=answer(s,'timeframe','month');assert.deepEqual(validateStep(s,'timeframe'),[]);assert.deepEqual(validateStep(s,'budget'),[]);
  s=answer(s,'budget',{mode:'discuss'});assert.deepEqual(validateStep(s,'budget'),[]);s=answer(s,'budget',{mode:'range',currency:'USD',rangeId:'not-approved'});assert.ok(validateStep(s,'budget').length);
  assert.ok(Object.values(budgetRanges).every(r=>r.CLP.length===0&&r.USD.length===0));s=answer(s,'contact',{name:'Visitor',email:'visitor@example.invalid',country:'',phone:''});assert.deepEqual(validateStep(s,'contact'),[]);
+});
+test('budget catalog is configured by all five services and both currencies without publishing draft amounts',()=>{
+ assert.deepEqual(Object.keys(budgetCatalog).sort(),categories.map(category=>category.id).sort());
+ for(const values of Object.values(budgetCatalog)){assert.deepEqual(Object.keys(values).sort(),['CLP','USD']);for(const range of [...values.CLP,...values.USD])assert.ok(['draft','approved'].includes(range.status))}
+ assert.ok(Object.values(budgetRanges).every(values=>values.CLP.length===0&&values.USD.length===0));
 });
 test('consent and simulated accept/fail/retry states',()=>{
  let s=choose('other_need');for(const [id,v] of Object.entries({other_topic:'web',other_help:'project',other_stage:'requirements',description:'A complete description of the project.',timeframe:'month'}))s=answer(s,id,v);
