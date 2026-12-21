@@ -100,7 +100,7 @@ describe('R4 Resend notification adapter', () => {
       requestData: {
         description: '<script>Text is escaped by plain-text transport</script>',
         timeframeId: 'month',
-        budget: { mode: 'skip' },
+        budget: { mode: 'range', currency: 'CLP', rangeId: 'tier_2' },
         contact: { phone: '+56912345678' },
         answers: { store_features: ['payments', 'shipping'] },
       },
@@ -112,9 +112,7 @@ describe('R4 Resend notification adapter', () => {
     expect(body).not.toHaveProperty('html');
     expect(body.text).toContain('Teléfono:\n  +56912345678');
     expect(body.text).toContain('Plazo:\n  Durante el próximo mes.');
-    expect(body.text).toContain(
-      'Presupuesto:\n  No tengo un presupuesto definido',
-    );
+    expect(body.text).toContain('Presupuesto:\n  $500.000–$1.500.000 (CLP)');
     expect(body.text).toContain('Pagos online.\n  Despachos y logística.');
     expect(body.text).not.toContain('"store_features"');
   });

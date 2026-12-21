@@ -59,4 +59,6 @@ test('undefined budget is optional and the explicit no-budget choice survives su
   assert.equal(projectRequest(state, 'es', '00000000-0000-4000-8000-000000000004', 'token').payload.budget, undefined);
   state = reduceFlow(state, { type: 'setAnswer', id: 'budget', value: { mode: 'skip' } });
   assert.deepEqual(projectRequest(state, 'es', '00000000-0000-4000-8000-000000000005', 'token').payload.budget, { mode: 'skip' });
+  state = reduceFlow(state, { type: 'setAnswer', id: 'budget', value: { mode: 'range', currency: 'CLP', rangeId: 'tier_3' } });
+  assert.deepEqual(projectRequest(state, 'es', '00000000-0000-4000-8000-000000000006', 'token').payload.budget, { mode: 'range', currency: 'CLP', rangeId: 'tier_3' });
 });

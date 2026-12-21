@@ -186,6 +186,28 @@ describe('R4 contact request HTTP contract', () => {
     });
   });
 
+  it.each(Object.keys(R4_QUESTIONS))(
+    'accepts both independent approved scales for %s',
+    async (categoryId) => {
+      for (const currency of ['CLP', 'USD']) {
+        const original = project(categoryId);
+        const body = {
+          ...original,
+          payload: {
+            ...original.payload,
+            budget: { mode: 'range', currency, rangeId: 'tier_3' },
+          },
+        };
+        await post(body).expect(202);
+        expect(
+          prisma.contact.create.mock.calls.at(-1)?.[0].data.requestData,
+        ).toMatchObject({
+          budget: { mode: 'range', currency, rangeId: 'tier_3' },
+        });
+      }
+    },
+  );
+
   it('accepts a call with its own captcha action', async () => {
     captcha.mockImplementation(() =>
       Promise.resolve(
@@ -267,6 +289,15 @@ describe('R4 contact request HTTP contract', () => {
           budget: { mode: 'range', currency: 'USD', rangeId: 'unapproved' },
         },
       },
+      ...[
+        { mode: 'range', currency: 'EUR', rangeId: 'tier_1' },
+        { mode: 'range', currency: 'CLP', rangeId: 'tier_6' },
+        { mode: 'range', currency: 'CLP', rangeId: 'tier_1', amount: 500_000 },
+        { mode: 'range', rangeId: 'tier_1' },
+      ].map((budget) => ({
+        ...project('online_store'),
+        payload: { ...project('online_store').payload, budget },
+      })),
     ];
     for (const body of cases)
       await post(body).expect((res) =>

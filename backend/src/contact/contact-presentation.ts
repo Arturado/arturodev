@@ -1,4 +1,5 @@
 import { R4_LABELS } from './contact-labels';
+import { approvedBudgetRange } from './contact-budget';
 
 type Locale = 'es' | 'en';
 type Row = { label: string; value: string | string[] };
@@ -76,11 +77,17 @@ export function presentContact(
     } else if (budget?.mode === 'range') {
       const currency = text(budget.currency);
       const rangeId = text(budget.rangeId);
-      if (currency && rangeId)
+      if (currency && rangeId) {
+        const range = approvedBudgetRange(
+          contact.categoryId ?? '',
+          currency,
+          rangeId,
+        );
         add(
           locale === 'es' ? 'Presupuesto' : 'Budget',
-          `${currency} · ${rangeId}`,
+          range ? `${range[locale]} (${currency})` : `${currency} · ${rangeId}`,
         );
+      }
     }
     const answers = record(data.answers) ?? {};
     for (const [id, value] of Object.entries(answers)) {
