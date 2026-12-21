@@ -45,12 +45,14 @@ test('description, timeframe, contact and optional budget validation',()=>{
  let s=choose('custom_software');s=answer(s,'description','Short');assert.ok(validateStep(s,'description').length);s=answer(s,'description','A detailed project description.');assert.deepEqual(validateStep(s,'description'),[]);
  assert.ok(validateStep(s,'timeframe').length);s=answer(s,'timeframe','month');assert.deepEqual(validateStep(s,'timeframe'),[]);assert.deepEqual(validateStep(s,'budget'),[]);
  s=answer(s,'budget',{mode:'discuss'});assert.deepEqual(validateStep(s,'budget'),[]);s=answer(s,'budget',{mode:'range',currency:'USD',rangeId:'not-approved'});assert.ok(validateStep(s,'budget').length);
- assert.ok(Object.values(budgetRanges).every(r=>r.CLP.length===0&&r.USD.length===0));s=answer(s,'contact',{name:'Visitor',email:'visitor@example.invalid',country:'',phone:''});assert.deepEqual(validateStep(s,'contact'),[]);
+ s=answer(s,'budget',{mode:'range',currency:'USD',rangeId:'tier_1'});assert.deepEqual(validateStep(s,'budget'),[]);assert.match(summary(s,'es').find(row=>row.id==='budget').answer,/US\$500/);s=answer(s,'contact',{name:'Visitor',email:'visitor@example.invalid',country:'',phone:''});assert.deepEqual(validateStep(s,'contact'),[]);
 });
-test('budget catalog is configured by all five services and both currencies without publishing draft amounts',()=>{
+test('approved budget catalog has independent CLP and USD scales in all five services',()=>{
  assert.deepEqual(Object.keys(budgetCatalog).sort(),categories.map(category=>category.id).sort());
- for(const values of Object.values(budgetCatalog)){assert.deepEqual(Object.keys(values).sort(),['CLP','USD']);for(const range of [...values.CLP,...values.USD])assert.ok(['draft','approved'].includes(range.status))}
- assert.ok(Object.values(budgetRanges).every(values=>values.CLP.length===0&&values.USD.length===0));
+ for(const values of Object.values(budgetCatalog)){assert.deepEqual(Object.keys(values).sort(),['CLP','USD']);assert.equal(values.CLP.length,5);assert.equal(values.USD.length,5);for(const range of [...values.CLP,...values.USD])assert.equal(range.status,'approved')}
+ assert.ok(Object.values(budgetRanges).every(values=>values.CLP.length===5&&values.USD.length===5));
+ assert.notStrictEqual(budgetCatalog.online_store.CLP,budgetCatalog.other_need.CLP);
+ assert.equal(budgetCatalog.online_store.CLP[0].upper,500_000);assert.equal(budgetCatalog.online_store.USD[0].upper,500);
 });
 test('consent and simulated accept/fail/retry states',()=>{
  let s=choose('other_need');for(const [id,v] of Object.entries({other_topic:'web',other_help:'project',other_stage:'requirements',description:'A complete description of the project.',timeframe:'month'}))s=answer(s,id,v);

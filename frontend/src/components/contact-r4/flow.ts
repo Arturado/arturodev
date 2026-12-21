@@ -5,7 +5,7 @@ export type BudgetAnswer = { mode: 'skip' | 'discuss' | 'range'; currency?: 'CLP
 export type ContactAnswer = { name: string; email: string; country: string; phone: string };
 export type Question = { id: string; type: 'single' | 'multiple' | 'text' | 'budget' | 'contact' | 'decision'; label: Localized; options?: readonly Option[]; min?: number; max?: number; required?: boolean };
 export type Option = { id: string; label: Localized };
-export type CommercialRange = Option & { min: number; max: number; status: 'draft' | 'approved' };
+export type CommercialRange = Option & { lower?: number; upper?: number; status: 'draft' | 'approved' };
 export type Category = { id: string; label: Localized; intro: Localized; questions: readonly Question[] };
 export type Status = 'idle' | 'submitting' | 'accepted' | 'error';
 export type FlowState = { categoryId: string | null; answers: Record<string, Answer>; stepId: string; consent: boolean; urgencyMode: 'fast' | 'full' | null; status: Status; errors: string[] };
@@ -89,13 +89,27 @@ export const urgentQuestion: Question = q('urgent_choice','decision','¿Cómo pr
   o('fast','Describir la incidencia y compartir mis datos.','Describe the issue and share my contact details.'),
   o('full','Continuar el cuestionario completo.','Continue the full questionnaire.'),
 ]);
-// Draft amounts belong here after editorial review. Only approved ranges may be shown to visitors.
+// Approved commercial scales. Each category owns its CLP/USD lists; no currency conversion occurs.
+const clpRanges: readonly CommercialRange[] = [
+  { id: 'tier_1', label: l('Menos de $500.000', 'Under CLP 500,000'), upper: 500_000, status: 'approved' },
+  { id: 'tier_2', label: l('$500.000–$1.500.000', 'CLP 500,000–1,500,000'), lower: 500_000, upper: 1_500_000, status: 'approved' },
+  { id: 'tier_3', label: l('$1.500.000–$3.000.000', 'CLP 1,500,000–3,000,000'), lower: 1_500_000, upper: 3_000_000, status: 'approved' },
+  { id: 'tier_4', label: l('$3.000.000–$6.000.000', 'CLP 3,000,000–6,000,000'), lower: 3_000_000, upper: 6_000_000, status: 'approved' },
+  { id: 'tier_5', label: l('Más de $6.000.000', 'Over CLP 6,000,000'), lower: 6_000_000, status: 'approved' },
+];
+const usdRanges: readonly CommercialRange[] = [
+  { id: 'tier_1', label: l('Menos de US$500', 'Under US$500'), upper: 500, status: 'approved' },
+  { id: 'tier_2', label: l('US$500–US$1.500', 'US$500–US$1,500'), lower: 500, upper: 1_500, status: 'approved' },
+  { id: 'tier_3', label: l('US$1.500–US$3.000', 'US$1,500–US$3,000'), lower: 1_500, upper: 3_000, status: 'approved' },
+  { id: 'tier_4', label: l('US$3.000–US$6.000', 'US$3,000–US$6,000'), lower: 3_000, upper: 6_000, status: 'approved' },
+  { id: 'tier_5', label: l('Más de US$6.000', 'Over US$6,000'), lower: 6_000, status: 'approved' },
+];
 export const budgetCatalog: Record<string, { CLP: readonly CommercialRange[]; USD: readonly CommercialRange[] }> = {
-  online_store: { CLP: [], USD: [] },
-  integration_automation: { CLP: [], USD: [] },
-  custom_software: { CLP: [], USD: [] },
-  audit_modernization: { CLP: [], USD: [] },
-  other_need: { CLP: [], USD: [] },
+  online_store: { CLP: [...clpRanges], USD: [...usdRanges] },
+  integration_automation: { CLP: [...clpRanges], USD: [...usdRanges] },
+  custom_software: { CLP: [...clpRanges], USD: [...usdRanges] },
+  audit_modernization: { CLP: [...clpRanges], USD: [...usdRanges] },
+  other_need: { CLP: [...clpRanges], USD: [...usdRanges] },
 };
 export const budgetRanges: Record<string, { CLP: readonly Option[]; USD: readonly Option[] }> = Object.fromEntries(
   Object.entries(budgetCatalog).map(([categoryId, currencies]) => [categoryId, {
@@ -182,7 +196,7 @@ export function summary(state: FlowState, locale: Locale): { id: string; questio
     let answer: string;
     if (Array.isArray(value)) answer = value.map(v => question.options?.find(o => o.id === v)?.label[locale] ?? v).join(', ');
     else if (typeof value === 'string') answer = question.options?.find(o => o.id === value)?.label[locale] ?? value;
-    else if ('mode' in value) answer = value.mode === 'discuss' ? (locale === 'es' ? 'Prefiero conversarlo.' : "I'd rather discuss it.") : value.mode === 'skip' ? (locale === 'es' ? 'No tengo un presupuesto definido' : 'I do not have a defined budget') : `${value.currency} ${value.rangeId}`;
+    else if ('mode' in value) answer = value.mode === 'discuss' ? (locale === 'es' ? 'Prefiero conversarlo.' : "I'd rather discuss it.") : value.mode === 'skip' ? (locale === 'es' ? 'No tengo un presupuesto definido' : 'I do not have a defined budget') : `${budgetRanges[state.categoryId ?? '']?.[value.currency ?? 'CLP']?.find(range => range.id === value.rangeId)?.label[locale] ?? value.rangeId} (${value.currency})`;
     else answer = [value.name, value.email, value.country, value.phone].filter(Boolean).join(' · ');
     return { id, question: question.label[locale], answer };
   });

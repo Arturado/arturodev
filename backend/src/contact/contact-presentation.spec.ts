@@ -66,4 +66,20 @@ describe('R4 contact presentation', () => {
       'Zona horaria',
     ]);
   });
+
+  it('renders approved range labels instead of technical IDs', () => {
+    const result = presentContact({
+      kind: 'project',
+      categoryId: 'custom_software',
+      requestData: {
+        description: 'A software project',
+        budget: { mode: 'range', currency: 'USD', rangeId: 'tier_4' },
+      },
+    });
+    expect(result?.rows).toContainEqual({
+      label: 'Presupuesto',
+      value: 'US$3.000–US$6.000 (USD)',
+    });
+    expect(JSON.stringify(result)).not.toContain('tier_4');
+  });
 });
