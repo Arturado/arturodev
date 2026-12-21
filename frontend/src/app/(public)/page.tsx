@@ -5,7 +5,7 @@ import Work from "@/components/sections/Work";
 import Services from "@/components/sections/Services";
 import Collaboration from "@/components/sections/Collaboration";
 import Blog from "@/components/sections/Blog";
-import Contact from "@/components/sections/Contact";
+import ConversationDemo from "@/components/contact-r4/ConversationDemo";
 import { getProjects } from "@/data/projects";
 import { getPosts } from "@/data/posts";
 import { getConfig } from "@/data/config";
@@ -33,7 +33,7 @@ export default async function HomePage() {
       <Collaboration />
       <AboutSection about={about} />
       <Blog posts={posts} config={config} />
-      <Contact config={config} />
+      <ConversationDemo />
     </div>
   );
 }

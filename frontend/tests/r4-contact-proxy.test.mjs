@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { proxyContactRequest } from '../src/lib/contact-request-proxy.mjs';
-import { r4PreviewAllowed } from '../src/lib/r4-preview-access.mjs';
+import { r4PreviewAllowed, r4RequestAllowed } from '../src/lib/r4-preview-access.mjs';
 
 const request = (value, headers = {}) => new Request('http://localhost/api/contact/requests', {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof value === 'string' ? value : JSON.stringify(value),
@@ -42,11 +42,13 @@ test('R4 proxy preserves safe error statuses and hides upstream details', async 
 
 test('R4 preview is restricted to local development or its exact Preview branch', () => {
   const route = readFileSync(new URL('../src/app/api/contact/requests/route.ts', import.meta.url), 'utf8');
-  assert.match(route, /r4PreviewAllowed\(process\.env\)/);
+  assert.match(route, /r4RequestAllowed\(process\.env\)/);
   assert.match(route, /status: 404/);
   assert.equal(r4PreviewAllowed({ NODE_ENV: 'development' }), true);
   assert.equal(r4PreviewAllowed({ NODE_ENV: 'production', VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'feat/r4-conversational-contact' }), true);
   assert.equal(r4PreviewAllowed({ NODE_ENV: 'production', VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'feat/r4-conversational-contact' }), false);
   assert.equal(r4PreviewAllowed({ NODE_ENV: 'production', VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'other-branch' }), false);
   assert.equal(r4PreviewAllowed({ NODE_ENV: 'production', VERCEL_ENV: 'preview' }), false);
+  assert.equal(r4RequestAllowed({ NODE_ENV: 'production', VERCEL_ENV: 'production' }), true);
+  assert.equal(r4RequestAllowed({ NODE_ENV: 'production', VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'other-branch' }), false);
 });
