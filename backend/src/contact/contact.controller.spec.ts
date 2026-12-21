@@ -9,6 +9,7 @@ import { AllExceptionsFilter } from '../common/all-exceptions.filter';
 import { PrismaService } from '../prisma/prisma.service';
 import { ContactController } from './contact.controller';
 import { ContactService } from './contact.service';
+import { ContactRequestService } from './contact-request.service';
 
 const input = {
   name: 'Fixture Visitor',
@@ -28,6 +29,7 @@ const prisma = {
   contact: {
     create: jest.fn(() => ({ id: record.id })),
     findMany: jest.fn(() => [record]),
+    findUnique: jest.fn(() => ({ kind: null as string | null })),
     update: jest.fn(() => ({ ...record, read: true })),
     delete: jest.fn(() => record),
   },
@@ -61,6 +63,7 @@ describe('Contact HTTP validation and persistence', () => {
       controllers: [ContactController],
       providers: [
         ContactService,
+        { provide: ContactRequestService, useValue: { create: jest.fn() } },
         JwtStrategy,
         { provide: PrismaService, useValue: prisma },
       ],
@@ -185,6 +188,18 @@ describe('Contact HTTP validation and persistence', () => {
       .get('/contact')
       .set('Authorization', auth())
       .expect(200, [record]);
+    expect(prisma.contact.findMany).toHaveBeenCalledWith({
+      where: { deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        message: true,
+        read: true,
+        createdAt: true,
+      },
+    });
     await http()
       .put('/contact/fixture-id/read')
       .set('Authorization', auth())
@@ -197,5 +212,35 @@ describe('Contact HTTP validation and persistence', () => {
       where: { id: 'fixture-id' },
       data: { read: true },
     });
+  });
+
+  it('cancels and soft-deletes an R4 request without changing legacy deletion', async () => {
+    prisma.contact.findUnique.mockReturnValueOnce({ kind: 'project' });
+    await http()
+      .delete('/contact/fixture-id')
+      .set('Authorization', auth())
+      .expect(200);
+    expect(prisma.contact.delete).not.toHaveBeenCalled();
+    const calls: unknown = prisma.contact.update.mock.calls;
+    const update = (
+      calls as Array<
+        [
+          {
+            where: { id: string };
+            data: {
+              deletedAt: Date;
+              notificationStatus: string;
+              notificationLeaseId: string | null;
+              notificationLeaseUntil: Date | null;
+            };
+          },
+        ]
+      >
+    )[0][0];
+    expect(update.where.id).toBe('fixture-id');
+    expect(update.data.deletedAt).toBeInstanceOf(Date);
+    expect(update.data.notificationStatus).toBe('cancelled');
+    expect(update.data.notificationLeaseId).toBeNull();
+    expect(update.data.notificationLeaseUntil).toBeNull();
   });
 });

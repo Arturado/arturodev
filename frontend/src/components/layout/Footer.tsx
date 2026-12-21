@@ -14,7 +14,7 @@ const navLinks = [
 ] as const;
 
 export default function Footer({ config }: { config: SiteConfig }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const year = new Date().getFullYear();
 
   const email = getPublicContactEmail(config);
@@ -54,6 +54,9 @@ export default function Footer({ config }: { config: SiteConfig }) {
               {t(link.key)}
             </Link>
           ))}
+          <Link href={locale === 'en' ? '/privacidad?lang=en' : '/privacidad'}>
+            {locale === 'en' ? 'Privacy policy' : 'Política de privacidad'}
+          </Link>
         </nav>
 
         <div className="footer-col">

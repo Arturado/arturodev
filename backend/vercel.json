@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "r4-contact-notifications": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/contact/internal/process",
+      "requestMethod": "POST"
+    }
+  }
+}
