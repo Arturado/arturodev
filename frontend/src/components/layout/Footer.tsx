@@ -6,7 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const navLinks = [
   { key: "nav.work", href: "/#work" },
-  { key: "nav.stack", href: "/#stack" },
+  { key: "nav.stack", href: "/#servicios" },
   { key: "nav.about", href: "/#about" },
   { key: "nav.journal", href: "/#blog" },
   { key: "nav.resume", href: "/curriculum" },

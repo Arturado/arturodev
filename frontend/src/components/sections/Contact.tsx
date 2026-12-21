@@ -216,17 +216,6 @@ export default function Contact({ config }: { config: SiteConfig }) {
                 GitHub
               </a>
             </div>
-            <div className="contact-meta">
-              <div>
-                {t("contact.available")} — {config.site_available || "Q3 2026"}
-              </div>
-              <div>
-                {t("contact.timezone")} — {config.site_location || "GMT-4"}
-              </div>
-              <div>
-                {t("contact.response")} — {t("contact.response.time")}
-              </div>
-            </div>
           </motion.div>
         </div>
       </div>

@@ -25,11 +25,11 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--font-hero", display: 
 export const metadata: Metadata = {
   metadataBase: new URL("https://arturodev.info"),
   title: {
-    default: "Arturo Vasquez — Full Stack Developer",
+    default: "Arturo Vásquez — Senior Full-Stack Developer",
     template: "%s | Arturo Vasquez",
   },
   description:
-    "Desarrollador Full-Stack con más de 6 años de experiencia en e-commerce, integraciones y aplicaciones web.",
+    "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web, con foco en e-commerce, integraciones y software a medida.",
   keywords: [
     "full stack developer",
     "wordpress developer",
@@ -45,23 +45,23 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_CL",
     url: "https://arturodev.info",
-    siteName: "Arturo Vasquez — Full Stack Developer",
-    title: "Arturo Vasquez — Full Stack Developer",
+    siteName: "Arturo Vásquez — Senior Full-Stack Developer",
+    title: "Arturo Vásquez — Senior Full-Stack Developer",
     description:
-      "Desarrollador Full-Stack con más de 6 años de experiencia en e-commerce, integraciones y aplicaciones web.",
+      "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web, con foco en e-commerce, integraciones y software a medida.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Arturo Vasquez — Full Stack Developer",
+        alt: "Arturo Vásquez — Senior Full-Stack Developer",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arturo Vasquez — Full Stack Developer",
-    description: "Desarrollador Full-Stack con más de 6 años de experiencia.",
+    title: "Arturo Vásquez — Senior Full-Stack Developer",
+    description: "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web.",
     images: ["/og-image.png"],
     creator: "@arturado",
   },

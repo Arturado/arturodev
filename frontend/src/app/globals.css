@@ -369,6 +369,8 @@ body:has(.public-site) { background: #F7F6F2; }
 }
 .hero-description { max-width: 64ch; margin: 30px auto 0; color: #4B514D; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.7; }
 .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-project-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 25px; color: #315C50; font-size: 14px; font-weight: 600; text-underline-offset: 4px; }
+.hero-project-link:hover { text-decoration: underline; }
 .editorial-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 30px; min-width: 173px; padding: 13px 18px; border: 1px solid #315C50; font-size: 14px; font-weight: 600; transition: background 0.2s, color 0.2s; }
 .editorial-button-primary { background: #315C50; color: #fff; }
 .editorial-button-primary:hover { background: #21483D; }
@@ -418,17 +420,23 @@ body:has(.public-site) { background: #F7F6F2; }
 .editorial-capability h3 { font-family: var(--font-editorial-body), Arial, sans-serif; font-size: clamp(26px, 2.6vw, 36px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.18; }
 .editorial-capability p { max-width: 43ch; margin-top: 12px; color: #303934; font-size: 16px; line-height: 1.55; }
 .editorial-capability-techs { margin-top: 18px; color: #39443D; font: 13px/1.7 var(--font-mono); }
+.editorial-services { background: #F7F6F2; }
+.legacy-anchor { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.editorial-services .section-lede { max-width: 54ch; }
+.editorial-collaboration { background: #fff; }
+.editorial-collaboration-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.editorial-collaboration-modes article { border-top: 1px solid #B9BDB5; padding-top: 24px; }
+.editorial-collaboration-modes h3 { color: #191919; font-family: var(--font-editorial-body), Arial, sans-serif; font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; line-height: 1.2; }
+.editorial-collaboration-modes p { max-width: 52ch; margin-top: 14px; color: #303934; font-size: 16px; line-height: 1.65; }
+.editorial-method { margin-top: clamp(44px, 6vw, 72px); border-top: 1px solid #B9BDB5; padding-top: 24px; }
+.editorial-method h3 { font-size: 18px; font-weight: 600; }
+.editorial-method ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 23px; list-style: none; }
+.editorial-method li { display: flex; flex-direction: column; gap: 9px; border-top: 1px solid #E7E5DF; padding-top: 14px; color: #303934; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.editorial-method li span { color: #315C50; font: 12px/1.4 var(--font-mono); }
 .editorial-project-grid-more .editorial-project-lead { grid-column: auto; }
 .editorial-project-grid-more .editorial-project-lead .editorial-project-link { display: flex; }
 .editorial-project-grid-more .editorial-project-lead .editorial-project-image { aspect-ratio: 16/10; min-height: 0; }
 
-.editorial-home #stack { background: #F7F6F2; }
-.editorial-home #stack .card-light { border: 1px solid #E7E5DF; border-radius: 0; background: #F7F6F2; box-shadow: none; }
-.editorial-home #stack .card-light:hover { box-shadow: none; border-color: #B9BDB5; }
-.editorial-home #stack .card-light .rounded-full { border-radius: 2px; }
-.editorial-home #stack .card-light .rounded-full.py-2 { border: 1px solid #E7E5DF; background: #FFFFFF !important; }
-.editorial-home #stack .card-light .text-sm { color: #343D37 !important; font-size: 15px; }
-.editorial-home #stack .card-light .flex.items-baseline > span { color: #4B514D !important; font-size: 12px !important; }
 .editorial-home #experiencia { background: #FFFFFF; }
 .editorial-home #experiencia .timeline { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 65px; padding: 0; }
 .editorial-home #experiencia .timeline::before,
@@ -466,6 +474,8 @@ body:has(.public-site) { background: #F7F6F2; }
 }
 @media (max-width: 700px) {
   .editorial-capabilities { grid-template-columns: 1fr; }
+  .editorial-collaboration-modes { grid-template-columns: 1fr; gap: 28px; }
+  .editorial-method ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editorial-featured-frame { min-height: 600px; }
   .editorial-home .editorial-hero { padding-top: 126px; padding-bottom: 60px; }
   .editorial-home .editorial-work { padding-top: 64px; }
