@@ -13,7 +13,16 @@ export class ContactService {
 
   findAll() {
     return this.prisma.contact.findMany({
+      where: { deletedAt: null },
       orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        message: true,
+        read: true,
+        createdAt: true,
+      },
     });
   }
 
@@ -45,9 +54,35 @@ export class ContactService {
     });
   }
 
-  remove(id: string) {
-    return this.prisma.contact.delete({
+  async remove(id: string) {
+    const record = await this.prisma.contact.findUnique({
       where: { id },
+      select: { kind: true },
     });
+    if (!record?.kind) {
+      return this.prisma.contact.delete({ where: { id } });
+    }
+    try {
+      return await this.prisma.contact.update({
+        where: { id },
+        data: {
+          deletedAt: new Date(),
+          notificationStatus: 'cancelled',
+          notificationNextAt: null,
+          notificationLeaseId: null,
+          notificationLeaseUntil: null,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          message: true,
+          read: true,
+          createdAt: true,
+        },
+      });
+    } catch {
+      throw new ServiceUnavailableException('Contacto no disponible');
+    }
   }
 }
