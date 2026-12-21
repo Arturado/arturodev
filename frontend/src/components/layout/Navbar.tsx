@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const links = [
   { key: "nav.work", href: "/#work" },
-  { key: "nav.stack", href: "/#stack" },
+  { key: "nav.stack", href: "/#servicios" },
   { key: "nav.about", href: "/#about" },
   { key: "nav.journal", href: "/#blog" },
   { key: "nav.resume", href: "/curriculum" },
@@ -52,9 +52,8 @@ export default function Navbar() {
         </Link>
 
         <nav className="nav-links">
-          {links.map((link, i) => (
+          {links.map((link) => (
             <Link key={link.key} href={link.href} className="nav-link">
-              <span className="idx">0{i + 1}</span>
               {t(link.key)}
             </Link>
           ))}
@@ -109,7 +108,7 @@ export default function Navbar() {
                 closed: {},
               }}
             >
-              {links.map((link, i) => (
+              {links.map((link) => (
                 <motion.div
                   key={link.key}
                   variants={{
@@ -129,15 +128,6 @@ export default function Navbar() {
                       letterSpacing: "-0.03em",
                     }}
                   >
-                    <span
-                      style={{
-                        fontFamily: "var(--font-mono)",
-                        fontSize: 12,
-                        color: "var(--primary-color)",
-                      }}
-                    >
-                      0{i + 1}
-                    </span>
                     {t(link.key)}
                   </Link>
                 </motion.div>

@@ -91,12 +91,6 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
               ))}
             </div>
 
-            {about.available && (
-              <div className="editorial-availability">
-                <span aria-hidden="true" />
-                {t("contact.available")}
-              </div>
-            )}
           </motion.div>
         </div>
       </div>
