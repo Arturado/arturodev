@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'Arturo Vasquez — Full Stack Developer';
+export const alt = 'Arturo Vásquez — Senior Full-Stack Developer';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -24,13 +24,10 @@ export default async function Image() {
           arturodev.info
         </div>
         <div style={{ color: '#EDEDED', fontSize: 72, fontWeight: 800, lineHeight: 1, marginBottom: 24 }}>
-          Arturo Vasquez
+          Arturo Vásquez
         </div>
         <div style={{ color: 'rgba(237,237,237,0.6)', fontSize: 32, fontWeight: 400 }}>
-          Full Stack Developer
-        </div>
-        <div style={{ color: 'rgba(237,237,237,0.3)', fontSize: 18, marginTop: 48, fontFamily: 'monospace' }}>
-          WordPress · React · NestJS · Magento · Docker
+          Senior Full-Stack Developer
         </div>
       </div>
     ),
