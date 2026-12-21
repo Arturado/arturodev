@@ -1,6 +1,7 @@
 import { applicableAnswers, categories, validateAll, type ContactAnswer, type FlowState, type Locale } from './flow';
 
 export const CONSENT_VERSION = 'r4-v1';
+export const DEFAULT_WHATSAPP_NUMBER = '56920145138';
 
 export function requestIdentity(previous: { id: string; content: string } | null, content: string, generate: () => string) {
   return previous?.content === content ? previous : { id: generate(), content };
@@ -40,7 +41,8 @@ export function callRequest(fields: CallFields, locale: Locale, clientRequestId:
 }
 
 export function whatsappUrl(number: string | undefined, locale: Locale): string | null {
-  if (!number || !/^\+?[1-9]\d{7,14}$/.test(number)) return null;
+  const resolved = number?.trim() || DEFAULT_WHATSAPP_NUMBER;
+  if (!/^\+?[1-9]\d{7,14}$/.test(resolved)) return null;
   const message = locale === 'es' ? 'Hola Arturo, envié una solicitud desde arturodev.info.' : 'Hi Arturo, I sent a request through arturodev.info.';
-  return `https://wa.me/${number.replace('+', '')}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${resolved.replace('+', '')}?text=${encodeURIComponent(message)}`;
 }
