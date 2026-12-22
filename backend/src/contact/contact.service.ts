@@ -6,13 +6,14 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { verifyRecaptcha } from '../common/verify-recaptcha';
 import { CreateContactDto } from './dto/create-contact.dto';
+import { presentContact } from './contact-presentation';
 
 @Injectable()
 export class ContactService {
   constructor(private prisma: PrismaService) {}
 
-  findAll() {
-    return this.prisma.contact.findMany({
+  async findAll() {
+    const contacts = await this.prisma.contact.findMany({
       where: { deletedAt: null },
       orderBy: { createdAt: 'desc' },
       select: {
@@ -22,7 +23,14 @@ export class ContactService {
         message: true,
         read: true,
         createdAt: true,
+        kind: true,
+        categoryId: true,
+        requestData: true,
       },
+    });
+    return contacts.map(({ kind, categoryId, requestData, ...legacy }) => {
+      const r4 = presentContact({ kind, categoryId, requestData });
+      return { ...legacy, ...(r4 ? { r4 } : {}) };
     });
   }
 

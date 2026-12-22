@@ -1,5 +1,6 @@
 import { isEmail } from 'class-validator';
 import { ClaimedContact } from './contact-notification.repository';
+import { presentContact } from './contact-presentation';
 
 export const R4_NOTIFICATION_SENDER = 'R4_NOTIFICATION_SENDER';
 
@@ -18,20 +19,6 @@ export class NotificationSendError extends Error {
 }
 
 type ResendConfig = { apiKey?: string; recipient?: string };
-
-const CATEGORY_NAMES = {
-  online_store: { es: 'Tienda online', en: 'Online store' },
-  integration_automation: {
-    es: 'Integraciones y automatización',
-    en: 'Integrations and automation',
-  },
-  custom_software: { es: 'Software a medida', en: 'Custom software' },
-  audit_modernization: {
-    es: 'Auditoría y modernización',
-    en: 'Audits and modernization',
-  },
-  other_need: { es: 'Otra necesidad', en: 'Other need' },
-} as const;
 
 function validAddress(value: string | undefined): value is string {
   return (
@@ -55,7 +42,8 @@ function render(contact: ClaimedContact): { subject: string; text: string } {
     throw new NotificationSendError('invalid_record', true);
   }
   const locale = contact.locale;
-  const data = contact.requestData as Record<string, unknown>;
+  const presentation = presentContact(contact, locale);
+  if (!presentation) throw new NotificationSendError('invalid_record', true);
   const title =
     contact.kind === 'project'
       ? locale === 'es'
@@ -78,20 +66,23 @@ function render(contact: ClaimedContact): { subject: string; text: string } {
           category: 'Category',
           details: 'Request details',
         };
-  const category =
-    contact.categoryId && Object.hasOwn(CATEGORY_NAMES, contact.categoryId)
-      ? CATEGORY_NAMES[contact.categoryId as keyof typeof CATEGORY_NAMES][
-          locale
-        ]
-      : undefined;
+  const emailValue = (value: string | string[]) =>
+    (Array.isArray(value) ? value : [value])
+      .flatMap((item) => item.replace(/\r/g, '').split('\n'))
+      .map((line) => `  ${line}`)
+      .join('\n');
   const lines = [
     title,
-    `${labels.name}: ${contact.name}`,
-    `${labels.email}: ${contact.email}`,
-    ...(category ? [`${labels.category}: ${category}`] : []),
+    `${labels.name}:\n${emailValue(contact.name)}`,
+    `${labels.email}:\n${emailValue(contact.email)}`,
+    ...(presentation.categoryLabel
+      ? [`${labels.category}:\n${emailValue(presentation.categoryLabel)}`]
+      : []),
     '',
     `${labels.details}:`,
-    JSON.stringify(data, null, 2),
+    ...presentation.rows.map(
+      (row) => `${row.label}:\n${emailValue(row.value)}`,
+    ),
   ];
   return { subject: `[ArturoDev] ${title}`, text: lines.join('\n') };
 }

@@ -1,6 +1,7 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { CreateContactRequestDto } from './dto/create-contact-request.dto';
+import { approvedBudgetRange } from './contact-budget';
 
 type Question = { type: 'single' | 'multiple'; options: readonly string[] };
 type Category = Record<string, Question>;
@@ -290,13 +291,27 @@ function normalizeProject(
     )
   )
     invalid();
-  let budget: { mode: 'discuss'; currency?: 'CLP' | 'USD' } | undefined;
+  let budget:
+    | { mode: 'discuss'; currency?: 'CLP' | 'USD' }
+    | { mode: 'skip' }
+    | { mode: 'range'; currency: 'CLP' | 'USD'; rangeId: string }
+    | undefined;
   if (payload.budget !== undefined && payload.budget !== null) {
     if (!record(payload.budget)) invalid();
     const choice = payload.budget as Record<string, unknown>;
-    exactKeys(choice, ['mode', 'currency']);
-    if (choice.mode !== 'skip' && choice.mode !== 'discuss') invalid();
-    if (choice.mode === 'skip' && choice.currency !== undefined) invalid();
+    exactKeys(choice, ['mode', 'currency', 'rangeId']);
+    if (
+      choice.mode !== 'skip' &&
+      choice.mode !== 'discuss' &&
+      choice.mode !== 'range'
+    )
+      invalid();
+    if (
+      choice.mode === 'skip' &&
+      (choice.currency !== undefined || choice.rangeId !== undefined)
+    )
+      invalid();
+    if (choice.mode === 'discuss' && choice.rangeId !== undefined) invalid();
     if (
       choice.currency !== undefined &&
       choice.currency !== 'CLP' &&
@@ -310,6 +325,24 @@ function normalizeProject(
           ? { currency: choice.currency as 'CLP' | 'USD' }
           : {}),
       };
+    if (choice.mode === 'skip') budget = { mode: 'skip' };
+    if (choice.mode === 'range') {
+      if (
+        typeof choice.currency !== 'string' ||
+        typeof choice.rangeId !== 'string' ||
+        !approvedBudgetRange(
+          categoryId as string,
+          choice.currency,
+          choice.rangeId,
+        )
+      )
+        invalid();
+      budget = {
+        mode: 'range',
+        currency: choice.currency as 'CLP' | 'USD',
+        rangeId: choice.rangeId as string,
+      };
+    }
   }
   return {
     categoryId,
