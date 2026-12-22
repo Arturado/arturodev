@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sora, Inter, JetBrains_Mono, DM_Sans, Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import AnalyticsConsent from "@/components/providers/AnalyticsConsent";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -23,7 +24,7 @@ const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", va
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-hero", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://arturodev.info"),
+  metadataBase: new URL("https://www.arturodev.info"),
   title: {
     default: "Arturo Vásquez — Senior Full-Stack Developer",
     template: "%s | Arturo Vasquez",
@@ -39,12 +40,12 @@ export const metadata: Metadata = {
     "woocommerce",
     "freelance developer chile",
   ],
-  authors: [{ name: "Arturo Vasquez", url: "https://arturodev.info" }],
+  authors: [{ name: "Arturo Vasquez", url: "https://www.arturodev.info" }],
   creator: "Arturo Vasquez",
   openGraph: {
     type: "website",
     locale: "es_CL",
-    url: "https://arturodev.info",
+    url: "https://www.arturodev.info",
     siteName: "Arturo Vásquez — Senior Full-Stack Developer",
     title: "Arturo Vásquez — Senior Full-Stack Developer",
     description:
@@ -85,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable}`}
     >
       <body>
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>{children}<AnalyticsConsent /></LanguageProvider>
       </body>
     </html>
   );

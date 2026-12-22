@@ -21,6 +21,7 @@ export const privacyContent: Record<PrivacyLocale, Content> = {
       { id: 'purpose', title: 'Para qué los uso', paragraphs: [
         'Uso estos datos para leer tu consulta, responderte, coordinar una conversación y proteger los formularios frente al abuso. El consentimiento R4 r4-v1 cubre únicamente esta comunicación: no supone una suscripción comercial.',
         'Una solicitud de llamada pide coordinación; no reserva automáticamente una hora. WhatsApp se ofrece solo como continuación opcional tras aceptar una solicitud y no envía mensajes por sí solo.',
+        'Si aceptas analítica, se carga Google Tag Manager para medir interacciones con categorías y valores predefinidos, sin enviar nombres, correos, teléfonos ni respuestas de contacto. La elección se guarda en este navegador y puedes cambiarla desde «Privacidad y analítica»; si rechazas, el contenedor no se carga.',
       ] },
       { id: 'providers', title: 'Proveedores', paragraphs: [
         'Las solicitudes se registran en la base de datos del sitio. Uso Resend para enviar la notificación de contacto; recibe la información necesaria para dirigir y componer ese correo. Uso Google reCAPTCHA v3 para evaluar el riesgo de abuso: el navegador obtiene un token y el servidor verifica el resultado con Google. Estos proveedores tratan datos de acuerdo con sus propias condiciones y políticas.',
@@ -49,6 +50,7 @@ export const privacyContent: Record<PrivacyLocale, Content> = {
       { id: 'purpose', title: 'How I use it', paragraphs: [
         'I use this information to review your enquiry, reply, coordinate a conversation and protect the forms from abuse. R4 consent r4-v1 covers this communication only; it does not subscribe you to marketing messages.',
         'A call request asks to coordinate a time; it does not automatically book an appointment. WhatsApp is offered only as an optional continuation after a request is accepted and does not send a message automatically.',
+        'If you accept analytics, Google Tag Manager loads to measure interactions using predefined categories and values, without sending names, email addresses, phone numbers or contact answers. Your choice is stored in this browser and you can change it through “Privacy and analytics”; if you decline, the container is not loaded.',
       ] },
       { id: 'providers', title: 'Service providers', paragraphs: [
         'Requests are stored in the site database. I use Resend to send contact notifications; it receives the information needed to address and compose that email. I use Google reCAPTCHA v3 to assess abuse risk: the browser obtains a token and the server verifies the result with Google. These providers process data under their own terms and policies.',

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { contact, curriculumContent, type CurriculumLocale } from "./content";
+import { trackEvent } from "@/lib/analytics";
 
 function SectionHeading({ children, id }: { children: React.ReactNode; id: string }) {
   return <h2 id={id} className="cv-r2-section-heading">{children}</h2>;
@@ -24,7 +25,7 @@ export default function CurriculumContent({ locale }: { locale: CurriculumLocale
   }, [locale, setLocale]);
 
   return (
-    <div className="page-light cv-r2">
+    <div className="page-light cv-r2" lang={locale}>
       <style>{"@page { size: A4; margin: 12mm; }"}</style>
       <div className="container cv-r2-container">
         <header className="cv-r2-intro">
@@ -35,13 +36,13 @@ export default function CurriculumContent({ locale }: { locale: CurriculumLocale
             <span>{contact.location}</span>
             <a href={contact.phoneHref}>{contact.phone}</a>
             <a href={contact.emailHref}>{contact.email}</a>
-            <a href={contact.githubHref} target="_blank" rel="noopener noreferrer">{contact.github}</a>
+            <a href={contact.githubHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'external_profile_click', profile: 'github' })}>{contact.github}</a>
             <a href={contact.websiteHref} target="_blank" rel="noopener noreferrer">{contact.website}</a>
-            <a href={contact.linkedinHref} target="_blank" rel="noopener noreferrer">{contact.linkedin}</a>
+            <a href={contact.linkedinHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'external_profile_click', profile: 'linkedin' })}>{contact.linkedin}</a>
           </address>
           <div className="cv-r2-downloads">
-            <a href="/Arturo-Vasquez-CV-R2-ES.pdf" download="Arturo-Vasquez-CV-R2-ES.pdf" lang="es">{content.downloadEs} <span aria-hidden="true">↓</span></a>
-            <a href="/Arturo-Vasquez-CV-R2-EN.pdf" download="Arturo-Vasquez-CV-R2-EN.pdf" lang="en">{content.downloadEn} <span aria-hidden="true">↓</span></a>
+            <a href="/Arturo-Vasquez-CV-R2-ES.pdf" download="Arturo-Vasquez-CV-R2-ES.pdf" lang="es" onClick={() => trackEvent({ event: 'cv_download', language: 'es' })}>{content.downloadEs} <span aria-hidden="true">↓</span></a>
+            <a href="/Arturo-Vasquez-CV-R2-EN.pdf" download="Arturo-Vasquez-CV-R2-EN.pdf" lang="en" onClick={() => trackEvent({ event: 'cv_download', language: 'en' })}>{content.downloadEn} <span aria-hidden="true">↓</span></a>
           </div>
         </header>
 
