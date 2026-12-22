@@ -1,5 +1,6 @@
 import type { Locale } from './flow';
 import styles from './conversation.module.css';
+import { trackEvent, type ContactKind } from '@/lib/analytics';
 
 const copy = {
   es: {
@@ -20,18 +21,19 @@ const copy = {
   },
 } as const;
 
-export default function Acceptance({ locale, whatsappHref, onReset }: {
+export default function Acceptance({ locale, whatsappHref, contactType, onReset }: {
   locale: Locale;
   whatsappHref: string | null;
+  contactType: ContactKind;
   onReset?: () => void;
 }) {
   const text = copy[locale];
   return <div className={styles.acceptance} role="status">
-    <h2>{text.title}</h2>
+    <h3>{text.title}</h3>
     <p>{text.lead}</p>
     {whatsappHref && <>
       <p>{text.prompt}</p>
-      <a className={styles.primaryButton} href={whatsappHref} target="_blank" rel="noopener noreferrer">{text.action}</a>
+      <a className={styles.primaryButton} href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'whatsapp_click', contact_type: contactType })}>{text.action}</a>
       <p className={styles.acceptanceNote}>{text.note}</p>
     </>}
     {onReset && <button type="button" className={styles.reset} onClick={onReset}>{text.reset}</button>}

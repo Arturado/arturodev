@@ -21,9 +21,18 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("es");
 
   useEffect(() => {
-    const saved = localStorage.getItem("locale") as Locale | null;
-    if (saved === "es" || saved === "en") setLocaleState(saved);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const saved = localStorage.getItem("locale") as Locale | null;
+      if (saved === "es" || saved === "en") setLocaleState(saved);
+    });
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = (l: Locale) => {
     setLocaleState(l);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getPublicContactEmail, type SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackEvent, type ProfileKind } from "@/lib/analytics";
 
 const navLinks = [
   { key: "nav.work", href: "/#work" },
@@ -21,20 +22,23 @@ export default function Footer({ config }: { config: SiteConfig }) {
   const socials = [
     {
       label: "LinkedIn",
+      profile: 'linkedin' as ProfileKind,
       href: config.social_linkedin || "https://www.linkedin.com/in/arturo-vasquez/",
       external: true,
     },
     {
       label: "GitHub",
+      profile: 'github' as ProfileKind,
       href: config.social_github || "https://github.com/Arturado",
       external: true,
     },
-    { label: email, href: `mailto:${email}`, external: false },
+    { label: email, href: `mailto:${email}`, external: false, profile: null },
   ];
 
   if (config.social_twitter) {
     socials.splice(2, 0, {
       label: "Twitter / X",
+      profile: 'x' as ProfileKind,
       href: config.social_twitter,
       external: true,
     });
@@ -66,6 +70,7 @@ export default function Footer({ config }: { config: SiteConfig }) {
               href={social.href}
               target={social.external ? "_blank" : undefined}
               rel={social.external ? "noopener noreferrer" : undefined}
+              onClick={() => { if (social.profile) trackEvent({ event: 'external_profile_click', profile: social.profile }); }}
             >
               {social.label}
             </a>

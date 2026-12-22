@@ -74,6 +74,15 @@
 }
 .page-light { min-height: 100svh; }
 
+.analytics-consent { position: fixed; z-index: 200; right: 16px; bottom: 16px; max-width: min(420px, calc(100vw - 32px)); font-family: var(--font-body); }
+.analytics-consent-panel, .analytics-consent-manage { color: #ededed; background: #1a1a1a; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.35); }
+.analytics-consent-panel { padding: 18px; }
+.analytics-consent-panel p { font-size: 14px; line-height: 1.5; }
+.analytics-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.analytics-consent-actions button, .analytics-consent-manage { padding: 9px 12px; font-size: 13px; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; }
+.analytics-consent-actions button:last-child { background: #c17b5c; color: #111; border-color: #c17b5c; }
+.analytics-consent button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
 /* Navbar y fondo del body cuando la página activa es clara (curriculum, blog/[slug]) */
 body:has(.page-light) { background: var(--bg-light); }
 body:has(.page-light) .nav {

@@ -8,6 +8,14 @@ import BlogListing from "@/components/sections/BlogListing";
 export const metadata: Metadata = {
   title: "Blog",
   description: "Notas sobre desarrollo web, WordPress, e-commerce y automatización.",
+  alternates: { canonical: "/blog" },
+  openGraph: {
+    title: "Blog | Arturo Vasquez",
+    description: "Notas sobre desarrollo web, WordPress, e-commerce y automatización.",
+    url: "/blog",
+    locale: "es_CL",
+    images: ["/og-image.png"],
+  },
 };
 
 export default async function BlogPage() {
