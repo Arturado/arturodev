@@ -24,7 +24,7 @@ export const contact = {
   github: "github.com/Arturado",
   githubHref: "https://github.com/Arturado",
   website: "arturodev.info",
-  websiteHref: "https://arturodev.info",
+  websiteHref: "https://www.arturodev.info",
   linkedin: "linkedin.com/in/arturovasquez",
   linkedinHref: "https://www.linkedin.com/in/arturovasquez",
 } as const;

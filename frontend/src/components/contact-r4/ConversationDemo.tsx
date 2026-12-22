@@ -8,6 +8,7 @@ import { budgetRanges, categories, initialState, progressState, questionById, re
 import { callRequest, projectRequest, requestIdentity, whatsappUrl, type CallFields } from './request';
 import styles from './conversation.module.css';
 import Acceptance from './Acceptance';
+import { isServiceKind, recordAcceptedLead, trackEvent } from '@/lib/analytics';
 
 const ui = {
   es: { demo: 'Demostración local · sin envíos reales', call: 'Solicitar una llamada', back: 'Atrás', next: 'Continuar', review: 'Resumen editable', edit: 'Editar', progress: 'Paso', of: 'de', name: 'Nombre', email: 'Correo', country: 'País (opcional)', phone: 'Teléfono (opcional)', clp: 'CLP', usd: 'USD', discuss: 'Prefiero conversarlo.', omit: 'No tengo un presupuesto definido', orientative: 'Montos orientativos para conversar sobre el alcance; no son cotizaciones ni precios garantizados.', consent: 'Consentimiento pendiente de texto definitivo (solo demostración).', submit: 'Simular envío', accept: 'Simular aceptación', fail: 'Simular error', accepted: 'Solicitud aceptada en la simulación. No se registró ni envió nada.', failed: 'Error simulado. Tus respuestas siguen disponibles.', retry: 'Reintentar simulación', reset: 'Nueva conversación', required: 'Completa esta respuesta para continuar.', too_short: 'Escribe al menos 15 caracteres.', too_long: 'Máximo 1.500 caracteres.', invalid: 'Selecciona una opción válida.', intro: 'Selecciona una opción para comenzar.', simulated: 'Esta vista no envía datos ni solicita una llamada.', callTitle: 'Solicitar una llamada', callNote: 'Solicitud de coordinación. No se reserva una hora.', reason: 'Motivo', availability: 'Disponibilidad horaria', timezone: 'Zona horaria', message: 'Mensaje opcional', close: 'Cerrar', noSend: 'Sin envío en esta demostración', urgent: 'Puedes ir directamente a la descripción y tus datos o continuar el cuestionario. No se promete atención inmediata.' },
@@ -54,7 +55,7 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
       requestRef.current = requestIdentity(requestRef.current, content, () => crypto.randomUUID());
       const token = await executeRecaptcha('contact_call');
       const response = await fetch('/api/contact/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(callRequest(fields, locale, requestRef.current.id, token)) });
-      if (response.status !== 202 || (await response.json()).accepted !== true) { setErrorCode(response.status); throw new Error('rejected'); }
+      if (!(await recordAcceptedLead(response, 'call'))) { setErrorCode(response.status); throw new Error('rejected'); }
       setStatus('accepted');
     } catch { setStatus('error'); } finally { inFlight.current = false; }
   };
@@ -68,11 +69,11 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
     { key: 'message', label: t.message, type: 'text', min: 0, max: 1000, required: false },
   ];
   return <>
-    <button ref={trigger} type="button" className={styles.softButton} onClick={() => ref.current?.showModal()}>{t.call}</button>
+    <button ref={trigger} type="button" className={styles.softButton} onClick={() => { trackEvent({ event: 'contact_start', contact_type: 'call' }); ref.current?.showModal(); }}>{t.call}</button>
     <dialog ref={ref} className={styles.dialog} onClose={() => trigger.current?.focus()} aria-labelledby="call-title">
       <div className={styles.dialogInner}>
         <h2 id="call-title">{t.callTitle}</h2>
-        {status === 'accepted' ? <Acceptance locale={locale} whatsappHref={wa} onReset={() => { requestRef.current = null; setFields({ name: '', email: '', reason: '', availability: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Santiago', message: '' }); setConsent(false); setStatus('idle'); }} /> : <>
+        {status === 'accepted' ? <Acceptance locale={locale} whatsappHref={wa} contactType="call" onReset={() => { requestRef.current = null; setFields({ name: '', email: '', reason: '', availability: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Santiago', message: '' }); setConsent(false); setStatus('idle'); }} /> : <>
           <p>{t.callNote}</p>
           <form onSubmit={send}>
             <div className={styles.fieldGrid}>{labels.map(({ key, label, type, min, max, required }) => <label key={key}>{label}<input type={type} required={required} minLength={min} maxLength={max} value={fields[key]} disabled={status === 'submitting'} onChange={event => { setFields({ ...fields, [key]: event.target.value }); setStatus('idle'); }} /></label>)}</div>
@@ -131,22 +132,22 @@ export default function ConversationDemo() {
       const token = await executeRecaptcha('contact_project');
       const body = projectRequest(state, locale, requestRef.current.id, token);
       const response = await fetch('/api/contact/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (response.status !== 202 || (await response.json()).accepted !== true) { setErrorCode(response.status); throw new Error('rejected'); }
+      if (!(await recordAcceptedLead(response, 'project'))) { setErrorCode(response.status); throw new Error('rejected'); }
       dispatch({ type: 'accept' });
     } catch { dispatch({ type: 'fail' }); } finally { inFlight.current = false; }
   };
   const wa = state.status === 'accepted' ? whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, locale) : null;
-  return <section id="contacto" className={styles.shell}><header className={styles.top}><span>{locale === 'es' ? 'Contacto' : 'Contact'}</span><div className={styles.topActions}><button type="button" className={styles.softButton} aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish'} onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}>{locale === 'es' ? 'EN' : 'ES'}</button><CallRequestDialog locale={locale} /></div></header><div className={`${styles.card} ${state.categoryId ? styles.compact : ''}`}><p className={styles.kicker}>ArturoDev / Contact</p><h1>{welcome.title[locale]}</h1>{!state.categoryId && <p className={styles.lead}>{welcome.message[locale]}</p>}{progress && <div className={styles.progress}><span>{t.progress} {progress.current} {t.of} {progress.total}</span><progress value={progress.current} max={progress.total} aria-label={`${t.progress} ${progress.current} ${t.of} ${progress.total}`} /></div>}
-    {state.stepId === 'category' ? <section><h2 ref={titleRef} tabIndex={-1}>{welcome.prompt[locale]}</h2><p>{t.intro}</p><div className={styles.categoryGrid}>{categories.map(item => <button type="button" key={item.id} className={styles.option} onClick={() => dispatch({ type: 'chooseCategory', id: item.id })}>{item.label[locale]}</button>)}</div></section>  : state.stepId === 'review' ? <section>
-      {state.status === 'accepted' ? <Acceptance locale={locale} whatsappHref={wa} onReset={() => { requestRef.current = null; dispatch({ type: 'reset' }); }} /> : <>
-        <h2 ref={titleRef} tabIndex={-1}>{t.review}</h2>
+  return <section id="contacto" className={styles.shell}><header className={styles.top}><span>{locale === 'es' ? 'Contacto' : 'Contact'}</span><div className={styles.topActions}><button type="button" className={styles.softButton} aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish'} onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}>{locale === 'es' ? 'EN' : 'ES'}</button><CallRequestDialog locale={locale} /></div></header><div className={`${styles.card} ${state.categoryId ? styles.compact : ''}`}><p className={styles.kicker}>ArturoDev / Contact</p><h2>{welcome.title[locale]}</h2>{!state.categoryId && <p className={styles.lead}>{welcome.message[locale]}</p>}{progress && <div className={styles.progress}><span>{t.progress} {progress.current} {t.of} {progress.total}</span><progress value={progress.current} max={progress.total} aria-label={`${t.progress} ${progress.current} ${t.of} ${progress.total}`} /></div>}
+    {state.stepId === 'category' ? <section><h3 ref={titleRef} tabIndex={-1}>{welcome.prompt[locale]}</h3><p>{t.intro}</p><div className={styles.categoryGrid}>{categories.map(item => <button type="button" key={item.id} className={styles.option} onClick={() => { if (isServiceKind(item.id)) { trackEvent({ event: 'contact_start', contact_type: 'project' }); trackEvent({ event: 'service_select', service: item.id }); } dispatch({ type: 'chooseCategory', id: item.id }); }}>{item.label[locale]}</button>)}</div></section>  : state.stepId === 'review' ? <section>
+      {state.status === 'accepted' ? <Acceptance locale={locale} whatsappHref={wa} contactType="project" onReset={() => { requestRef.current = null; dispatch({ type: 'reset' }); }} /> : <>
+        <h3 ref={titleRef} tabIndex={-1}>{t.review}</h3>
         <dl className={styles.summary}>{summary(state, locale).map(row => <div key={row.id}><dt>{row.question}</dt><dd>{row.answer}</dd><button type="button" onClick={() => dispatch({ type: 'edit', id: row.id })}>{t.edit}</button></div>)}</dl>
         <ConsentField locale={locale} checked={state.consent} disabled={state.status === 'submitting'} onChange={value => dispatch({ type: 'setConsent', value })} />
         {error && <p role="alert" className={styles.error}>{error}</p>}
         <div className={styles.controls}><button type="button" className={styles.softButton} onClick={() => dispatch({ type: 'back' })}>{t.back}</button><button type="button" className={styles.primaryButton} disabled={state.status === 'submitting'} onClick={submitProject}>{state.status === 'submitting' ? sendingLabel(locale) : state.status === 'error' ? retryLabel(locale) : submitLabel(locale)}</button></div>
         {state.status === 'error' && <p role="alert" className={styles.error}>{requestError(locale, errorCode)}</p>}
       </>}
-    </section> : question && <section><h2 ref={titleRef} tabIndex={-1}>{question.label[locale]}</h2>{state.stepId === category?.questions[0].id && <p className={styles.intro}>{category.intro[locale]}</p>}{state.stepId === 'urgent_choice' && <p className={styles.notice}>{t.urgent}</p>}<QuestionField question={question} value={state.stepId === 'urgent_choice' ? state.urgencyMode ?? undefined : state.answers[state.stepId]} locale={locale} categoryId={state.categoryId} onChange={change} />{error && <p role="alert" className={styles.error}>{error}</p>}<div className={styles.controls}><button type="button" className={styles.softButton} onClick={() => dispatch({ type: 'back' })}>{t.back}</button><button type="button" className={styles.primaryButton} onClick={() => dispatch({ type: 'next' })}>{t.next}</button></div></section>}
+    </section> : question && <section><h3 ref={titleRef} tabIndex={-1}>{question.label[locale]}</h3>{state.stepId === category?.questions[0].id && <p className={styles.intro}>{category.intro[locale]}</p>}{state.stepId === 'urgent_choice' && <p className={styles.notice}>{t.urgent}</p>}<QuestionField question={question} value={state.stepId === 'urgent_choice' ? state.urgencyMode ?? undefined : state.answers[state.stepId]} locale={locale} categoryId={state.categoryId} onChange={change} />{error && <p role="alert" className={styles.error}>{error}</p>}<div className={styles.controls}><button type="button" className={styles.softButton} onClick={() => dispatch({ type: 'back' })}>{t.back}</button><button type="button" className={styles.primaryButton} onClick={() => dispatch({ type: 'next' })}>{t.next}</button></div></section>}
     {state.categoryId && state.status !== 'accepted' && <button type="button" className={styles.reset} onClick={() => { requestRef.current = null; dispatch({ type: 'reset' }); }}>{t.reset}</button>}
   </div></section>;
 }
