@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import ProtectedRoute from "@/components/admin/ProtectedRoute";
 import api from "@/lib/api";
+import ContactMessageDetails, { type R4Presentation } from "@/components/admin/ContactMessageDetails";
 
 type Message = {
   id: string;
@@ -11,6 +12,7 @@ type Message = {
   message: string;
   read: boolean;
   createdAt: string;
+  r4?: R4Presentation | null;
 };
 
 export default function AdminMessages() {
@@ -22,7 +24,11 @@ export default function AdminMessages() {
     setMessages(res.data);
   };
 
-  useEffect(() => { fetchMessages(); }, []);
+  useEffect(() => {
+    let active = true;
+    api.get<Message[]>("/contact").then(res => { if (active) setMessages(res.data); });
+    return () => { active = false; };
+  }, []);
 
   const handleRead = async (id: string) => {
     await api.put(`/contact/${id}/read`);
@@ -52,13 +58,14 @@ export default function AdminMessages() {
                   <div className="flex items-center gap-2">
                     {!m.read && <div className="w-2 h-2 rounded-full bg-violet-400 shrink-0" />}
                     <p className={`text-sm font-medium ${m.read ? "text-gray-400" : "text-white"}`}>{m.name}</p>
+                    <span className="text-xs text-emerald-300">{m.r4?.kindLabel ?? "Mensaje S2"}</span>
                   </div>
                   <span className="text-gray-600 text-xs font-mono shrink-0">
                     {new Date(m.createdAt).toLocaleDateString("es-CL")}
                   </span>
                 </div>
                 <p className="text-gray-600 text-xs">{m.email}</p>
-                <p className="text-gray-500 text-sm mt-2 line-clamp-2">{m.message}</p>
+                <p className="text-gray-500 text-sm mt-2 line-clamp-2">{m.r4?.categoryLabel ?? m.message}</p>
               </div>
             ))}
           </div>
@@ -77,7 +84,7 @@ export default function AdminMessages() {
                   Eliminar
                 </button>
               </div>
-              <p className="text-gray-400 leading-relaxed whitespace-pre-wrap">{selected.message}</p>
+              <ContactMessageDetails message={selected.message} r4={selected.r4} />
               <a href={`mailto:${selected.email}`} className="inline-flex items-center gap-2 mt-6 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-xl transition-colors">
                 Responder
               </a>

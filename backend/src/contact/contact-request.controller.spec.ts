@@ -24,6 +24,7 @@ const prisma = {
           contentHash: string;
           notificationStatus: string;
           kind: string;
+          requestData: unknown;
         };
       }) => {
         if (saved.has(data.clientRequestId)) {
@@ -169,6 +170,44 @@ describe('R4 contact request HTTP contract', () => {
     },
   );
 
+  it('preserves optional phone and an undefined budget choice without changing historical columns', async () => {
+    const original = project('online_store');
+    const body = {
+      ...original,
+      contact: { ...original.contact, phone: '+56912345678' },
+      payload: { ...original.payload, budget: { mode: 'skip' } },
+    };
+    await post(body).expect(202);
+    expect(
+      prisma.contact.create.mock.calls[0][0].data.requestData,
+    ).toMatchObject({
+      contact: { phone: '+56912345678' },
+      budget: { mode: 'skip' },
+    });
+  });
+
+  it.each(Object.keys(R4_QUESTIONS))(
+    'accepts both independent approved scales for %s',
+    async (categoryId) => {
+      for (const currency of ['CLP', 'USD']) {
+        const original = project(categoryId);
+        const body = {
+          ...original,
+          payload: {
+            ...original.payload,
+            budget: { mode: 'range', currency, rangeId: 'tier_3' },
+          },
+        };
+        await post(body).expect(202);
+        expect(
+          prisma.contact.create.mock.calls.at(-1)?.[0].data.requestData,
+        ).toMatchObject({
+          budget: { mode: 'range', currency, rangeId: 'tier_3' },
+        });
+      }
+    },
+  );
+
   it('accepts a call with its own captcha action', async () => {
     captcha.mockImplementation(() =>
       Promise.resolve(
@@ -250,6 +289,15 @@ describe('R4 contact request HTTP contract', () => {
           budget: { mode: 'range', currency: 'USD', rangeId: 'unapproved' },
         },
       },
+      ...[
+        { mode: 'range', currency: 'EUR', rangeId: 'tier_1' },
+        { mode: 'range', currency: 'CLP', rangeId: 'tier_6' },
+        { mode: 'range', currency: 'CLP', rangeId: 'tier_1', amount: 500_000 },
+        { mode: 'range', rangeId: 'tier_1' },
+      ].map((budget) => ({
+        ...project('online_store'),
+        payload: { ...project('online_store').payload, budget },
+      })),
     ];
     for (const body of cases)
       await post(body).expect((res) =>

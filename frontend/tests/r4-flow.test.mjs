@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { categories, commonQuestions, initialState, progressState, reduceFlow, visibleSteps, validateStep, validateAll, applicableAnswers, summary, budgetRanges } from '../src/components/contact-r4/flow.ts';
+import { categories, commonQuestions, initialState, progressState, reduceFlow, visibleSteps, validateStep, validateAll, applicableAnswers, summary, budgetCatalog, budgetRanges } from '../src/components/contact-r4/flow.ts';
 const choose = id => reduceFlow(initialState, { type: 'chooseCategory', id });
 const answer = (state,id,value) => reduceFlow(state,{type:'setAnswer',id,value});
 for (const [id,count] of [['online_store',4],['integration_automation',4],['custom_software',4],['audit_modernization',4],['other_need',3]]) test(`${id}: approved bilingual questions`, () => {
@@ -45,7 +45,14 @@ test('description, timeframe, contact and optional budget validation',()=>{
  let s=choose('custom_software');s=answer(s,'description','Short');assert.ok(validateStep(s,'description').length);s=answer(s,'description','A detailed project description.');assert.deepEqual(validateStep(s,'description'),[]);
  assert.ok(validateStep(s,'timeframe').length);s=answer(s,'timeframe','month');assert.deepEqual(validateStep(s,'timeframe'),[]);assert.deepEqual(validateStep(s,'budget'),[]);
  s=answer(s,'budget',{mode:'discuss'});assert.deepEqual(validateStep(s,'budget'),[]);s=answer(s,'budget',{mode:'range',currency:'USD',rangeId:'not-approved'});assert.ok(validateStep(s,'budget').length);
- assert.ok(Object.values(budgetRanges).every(r=>r.CLP.length===0&&r.USD.length===0));s=answer(s,'contact',{name:'Visitor',email:'visitor@example.invalid',country:'',phone:''});assert.deepEqual(validateStep(s,'contact'),[]);
+ s=answer(s,'budget',{mode:'range',currency:'USD',rangeId:'tier_1'});assert.deepEqual(validateStep(s,'budget'),[]);assert.match(summary(s,'es').find(row=>row.id==='budget').answer,/US\$500/);s=answer(s,'contact',{name:'Visitor',email:'visitor@example.invalid',country:'',phone:''});assert.deepEqual(validateStep(s,'contact'),[]);
+});
+test('approved budget catalog has independent CLP and USD scales in all five services',()=>{
+ assert.deepEqual(Object.keys(budgetCatalog).sort(),categories.map(category=>category.id).sort());
+ for(const values of Object.values(budgetCatalog)){assert.deepEqual(Object.keys(values).sort(),['CLP','USD']);assert.equal(values.CLP.length,5);assert.equal(values.USD.length,5);for(const range of [...values.CLP,...values.USD])assert.equal(range.status,'approved')}
+ assert.ok(Object.values(budgetRanges).every(values=>values.CLP.length===5&&values.USD.length===5));
+ assert.notStrictEqual(budgetCatalog.online_store.CLP,budgetCatalog.other_need.CLP);
+ assert.equal(budgetCatalog.online_store.CLP[0].upper,500_000);assert.equal(budgetCatalog.online_store.USD[0].upper,500);
 });
 test('consent and simulated accept/fail/retry states',()=>{
  let s=choose('other_need');for(const [id,v] of Object.entries({other_topic:'web',other_help:'project',other_stage:'requirements',description:'A complete description of the project.',timeframe:'month'}))s=answer(s,id,v);
