@@ -162,6 +162,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
       </div>
 
       <div className="mt-16 border-t pt-8" style={{ borderColor: "var(--line)" }}>
+        <Link href="/#contacto" className="mr-8 inline-flex items-center gap-2 font-medium">
+          {t("nav.cta")} →
+        </Link>
         <Link
           href="/#work"
           className="inline-flex items-center gap-2 transition-colors hover:text-[var(--fg)]"
