@@ -81,10 +81,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
+    <html suppressHydrationWarning
       lang="es"
       className={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable}`}
     >
+      <head><script dangerouslySetInnerHTML={{ __html: `try { if (location.pathname.startsWith('/admin')) { var choice = localStorage.getItem('admin_theme'); document.documentElement.dataset.adminTheme = choice === 'light' || choice === 'dark' ? choice : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } } catch (_) { document.documentElement.dataset.adminTheme = 'light'; }` }} /></head>
       <body>
         <LanguageProvider>{children}<AnalyticsConsent /></LanguageProvider>
       </body>

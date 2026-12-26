@@ -142,11 +142,25 @@ model HeroSlide {
   ctaText       String
   ctaTextEn     String?
   ctaUrl        String
+  secondaryCtaText String?
+  secondaryCtaTextEn String?
+  secondaryCtaUrl String?
+  backgroundColor String? @default("#F7F6F2")
+  textColor String? @default("#191919")
+  linkTarget String? @default("internal")
+  secondaryLinkTarget String? @default("internal")
   imageUrl      String?
   order         Int      @default(0)
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model CurriculumDocument {
+  id        String   @id @default("primary")
+  content   Json
+  published Boolean  @default(false)
+  updatedAt DateTime @updatedAt
 }
 
 model About {
