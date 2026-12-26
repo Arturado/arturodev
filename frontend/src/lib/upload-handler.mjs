@@ -10,7 +10,7 @@ class UploadInputError extends Error {
 }
 
 /** @param {Request} request @param {typeof fetch} fetchImpl */
-async function requireAdmin(request, fetchImpl) {
+export async function requireAdmin(request, fetchImpl) {
   const authorization = request.headers.get('authorization');
   if (!authorization || !/^Bearer [^\s]+$/i.test(authorization) || authorization.length > 4096) {
     throw new UploadInputError('Sesión administrativa requerida', 401);
@@ -41,7 +41,7 @@ async function requireAdmin(request, fetchImpl) {
 }
 
 /** Validate the actual streamed length, independently of Content-Length. @param {Request} request */
-async function readMultipart(request) {
+export async function readMultipart(request) {
   const contentType = request.headers.get('content-type') ?? '';
   if (!/^multipart\/form-data\s*;/i.test(contentType) || !request.body) {
     throw new UploadInputError('Se requiere un archivo multipart', 400);

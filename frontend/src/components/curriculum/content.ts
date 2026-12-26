@@ -1,6 +1,6 @@
 export type CurriculumLocale = "es" | "en";
 
-type CurriculumContent = {
+export type CurriculumContent = {
   pageTitle: string;
   headline: string;
   downloadEs: string;
@@ -11,6 +11,7 @@ type CurriculumContent = {
   experience: { company: string; role: string; period: string; points: string[]; note?: string }[];
   earlier: { title: string; detail: string }[];
   education: string;
+  educationItems?: { institution: string; qualification: string; period: string; description: string }[];
   languages: string;
 };
 

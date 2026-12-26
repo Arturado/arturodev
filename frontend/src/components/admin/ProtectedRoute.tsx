@@ -10,13 +10,15 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   const router = useRouter();
 
   useEffect(() => {
+    let active = true;
     const token = localStorage.getItem("admin_token");
     if (!token) {
       router.replace("/admin");
     } else {
-      setAuthed(true);
+      queueMicrotask(() => { if (active) setAuthed(true); });
     }
-    setChecked(true);
+    queueMicrotask(() => { if (active) setChecked(true); });
+    return () => { active = false; };
   }, [router]);
 
   if (!checked || !authed) {
@@ -28,9 +30,9 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   }
 
   return (
-    <div className="flex min-h-screen bg-[#0a0a0a]">
+    <div className="admin-shell">
       <Sidebar />
-      <main className="flex-1 p-8 overflow-auto">{children}</main>
+      <main className="admin-main" id="admin-content">{children}</main>
     </div>
   );
 }

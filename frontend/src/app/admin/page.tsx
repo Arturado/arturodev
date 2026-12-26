@@ -28,8 +28,8 @@ export default function AdminLogin() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-6"
-      style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(109,40,217,0.12) 0%, #080810 60%)" }}
+      data-admin-login="true"
+      className="admin-login min-h-screen flex items-center justify-center px-6"
     >
       <div className="w-full max-w-md" style={{ animation: "fadeInUp 0.4s ease-out both" }}>
         <div className="text-center mb-10">

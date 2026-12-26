@@ -13,6 +13,7 @@ import { HeroSlidesModule } from './hero-slides/hero-slides.module';
 import { AboutModule } from './about/about.module';
 import { CategoriesModule } from './categories/categories.module';
 import { CommentsModule } from './comments/comments.module';
+import { CurriculumModule } from './curriculum/curriculum.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { CommentsModule } from './comments/comments.module';
     AboutModule,
     CategoriesModule,
     CommentsModule,
+    CurriculumModule,
   ],
   providers: [
     {

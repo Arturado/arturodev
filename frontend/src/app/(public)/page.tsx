@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
+import HeroSlider from '@/components/sections/HeroSlider';
+import { getHeroSlides } from '@/data/heroSlides';
 import AboutSection from "@/components/sections/AboutSection";
 import Work from "@/components/sections/Work";
 import Services from "@/components/sections/Services";
@@ -19,16 +21,17 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [projects, posts, config, about] = await Promise.all([
+  const [projects, posts, config, about, slides] = await Promise.all([
     getProjects(),
     getPosts(),
     getConfig(),
     getAbout(),
+    getHeroSlides(),
   ]);
 
   return (
     <div className="editorial-home">
-      <Hero />
+      {slides.length ? <HeroSlider slides={slides} /> : <Hero />}
       <Work projects={projects} config={config} />
       <Services />
       <Collaboration />

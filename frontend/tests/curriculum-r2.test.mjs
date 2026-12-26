@@ -50,10 +50,22 @@ for (const locale of ["es", "en"]) {
 
 test("curriculum exposes both approved PDF download links", () => {
   const page = readFileSync(new URL("../src/components/curriculum/CurriculumContent.tsx", import.meta.url), "utf8");
+  const fallback = readFileSync(new URL("../src/data/curriculum.ts", import.meta.url), "utf8");
   for (const { file } of Object.values(approved)) {
-    assert.match(page, new RegExp(`href="/${file.replaceAll(".", "\\.")}"`));
-    assert.match(page, new RegExp(`download="${file.replaceAll(".", "\\.")}"`));
+    assert.match(fallback, new RegExp(`/${file.replaceAll(".", "\\.")}`));
   }
+  assert.match(page, /href=\{document\.pdfEs\}/);
+  assert.match(page, /href=\{document\.pdfEn\}/);
+});
+
+test("initial CMS import preserves the approved bilingual CV", async () => {
+  const { contact, curriculumContent } = await import('../src/components/curriculum/content.ts');
+  const seed = JSON.parse(readFileSync(new URL('../../backend/prisma/curriculum-initial.json', import.meta.url), 'utf8'));
+  assert.deepEqual(seed.es, curriculumContent.es);
+  assert.deepEqual(seed.en, curriculumContent.en);
+  assert.equal(seed.contact.name, contact.name);
+  assert.equal(seed.pdfEs, '/Arturo-Vasquez-CV-R2-ES.pdf');
+  assert.equal(seed.pdfEn, '/Arturo-Vasquez-CV-R2-EN.pdf');
 });
 
 test("curriculum query selects Spanish by default and English explicitly", () => {

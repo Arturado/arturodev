@@ -6,6 +6,7 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import api from "@/lib/api";
 import { sanitizeBlogHtml } from "@/lib/sanitize-blog-html.mjs";
 import RichTextEditor from "@/components/admin/RichTextEditor";
+import { AdminButton, AdminNotice, AdminTable } from '@/components/admin/ui';
 
 type Category = {
   id: string;
@@ -28,9 +29,11 @@ type Post = {
   imageUrl: string;
   categoryId: string;
   published: boolean;
+  category?: { id: string; name: string };
 };
 
-const empty: Omit<Post, "id"> = {
+type PostForm = Omit<Post, 'id' | 'tags'> & { tags: string[] | string };
+const empty: PostForm = {
   slug: "", title: "", titleEn: "", excerpt: "", excerptEn: "",
   content: "", contentEn: "", tags: [], readTime: "5 min",
   imageUrl: "", categoryId: "", published: true,
@@ -39,22 +42,23 @@ const empty: Omit<Post, "id"> = {
 export default function AdminPosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [form, setForm] = useState<Omit<Post, "id">>(empty);
+  const [form, setForm] = useState<PostForm>(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const fetchPosts = async () => {
-    const res = await api.get("/posts/admin/all");
-    setPosts(res.data);
+    try { const res = await api.get("/posts/admin/all"); setPosts(res.data); }
+    catch { setError('No se pudieron cargar los posts.'); }
   };
 
-  const fetchCategories = async () => {
-    const res = await api.get("/categories");
-    setCategories(res.data);
-  };
-
-  useEffect(() => { fetchPosts(); fetchCategories(); }, []);
+  useEffect(() => {
+    let active = true;
+    api.get<Post[]>('/posts/admin/all').then(res => { if (active) setPosts(res.data); }).catch(() => { if (active) setError('No se pudieron cargar los posts.'); });
+    api.get<Category[]>('/categories').then(res => { if (active) setCategories(res.data); }).catch(() => { if (active) setError('No se pudieron cargar las categorías.'); });
+    return () => { active = false; };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,8 +78,8 @@ export default function AdminPosts() {
       setEditing(null);
       setShowForm(false);
       fetchPosts();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setError('No se pudo guardar el post.');
     } finally {
       setLoading(false);
     }
@@ -89,7 +93,7 @@ export default function AdminPosts() {
       content: sanitizeBlogHtml(p.content),
       contentEn: sanitizeBlogHtml(p.contentEn ?? ""),
       imageUrl: p.imageUrl ?? "",
-      categoryId: (p as any).category?.id ?? p.categoryId ?? "",
+      categoryId: p.category?.id ?? p.categoryId ?? "",
     });
     setEditing(p.id);
     setShowForm(true);
@@ -97,30 +101,31 @@ export default function AdminPosts() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("¿Eliminar post?")) return;
-    await api.delete(`/posts/${id}`);
-    fetchPosts();
+    try { await api.delete(`/posts/${id}`); await fetchPosts(); }
+    catch { setError('No se pudo eliminar el post.'); }
   };
 
   return (
     <ProtectedRoute>
-      <div>
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-bold text-white">Posts</h1>
-          <button onClick={() => { setForm(empty); setEditing(null); setShowForm(!showForm); }} className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-xl transition-colors">
+      <div className="admin-page admin-posts">
+        {error && <AdminNotice>{error}</AdminNotice>}
+        <div className="admin-page-head">
+          <div><p className="admin-eyebrow">Contenido público</p><h1>Posts</h1><p>Administra artículos y traducciones.</p></div>
+          <AdminButton onClick={() => { setForm(empty); setEditing(null); setShowForm(!showForm); }}>
             {showForm ? "Cancelar" : "+ Nuevo post"}
-          </button>
+          </AdminButton>
         </div>
 
         {showForm && (
           <form onSubmit={handleSubmit} className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[
+            {([
               { key: "title", label: "Título", placeholder: "Mi primer post" },
               { key: "slug", label: "Slug", placeholder: "mi-primer-post" },
               { key: "readTime", label: "Tiempo de lectura", placeholder: "5 min" },
-            ].map(({ key, label, placeholder }) => (
+            ] as const).map(({ key, label, placeholder }) => (
               <div key={key}>
                 <label className="text-gray-600 text-xs font-mono mb-1 block">{label}</label>
-                <input value={(form as any)[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder={placeholder} className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors" />
+                <input value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder={placeholder} className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors" />
               </div>
             ))}
             <div>
@@ -138,7 +143,7 @@ export default function AdminPosts() {
             </div>
             <div>
               <label className="text-gray-600 text-xs font-mono mb-1 block">Tags (separados por coma)</label>
-              <input value={Array.isArray(form.tags) ? form.tags.join(", ") : form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value as any })} placeholder="Next.js, React, Backend" className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors" />
+              <input value={Array.isArray(form.tags) ? form.tags.join(", ") : form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="Next.js, React, Backend" className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors" />
             </div>
             <div className="md:col-span-2">
               <label className="text-gray-600 text-xs font-mono mb-1 block">Imagen</label>
@@ -181,31 +186,12 @@ export default function AdminPosts() {
           </form>
         )}
 
-        <div className="space-y-3">
-          {posts.length === 0 && (
-            <div className="text-center py-16 text-gray-600">No hay posts todavía</div>
-          )}
-          {posts.map((p) => (
-            <div key={p.id} className="bg-gray-900/50 border border-gray-800 rounded-2xl p-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className={`w-2 h-2 rounded-full shrink-0 ${p.published ? "bg-green-400" : "bg-gray-600"}`} />
-                <div>
-                  <p className="text-white font-medium text-sm">{p.title}</p>
-                  <p className="text-gray-600 text-xs font-mono">{p.slug} · {p.readTime}{(p as any).category ? ` · ${(p as any).category.name}` : ""}</p>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {p.tags.slice(0, 3).map(t => (
-                    <span key={t} className="px-2 py-0.5 bg-violet-600/10 border border-violet-500/20 text-violet-400 text-xs rounded-full">{t}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-2 shrink-0">
-                <button onClick={() => handleEdit(p)} className="px-3 py-1.5 border border-gray-700 hover:border-violet-400 text-gray-400 hover:text-violet-400 text-xs rounded-lg transition-colors">Editar</button>
-                <button onClick={() => handleDelete(p.id)} className="px-3 py-1.5 border border-gray-700 hover:border-red-400 text-gray-400 hover:text-red-400 text-xs rounded-lg transition-colors">Eliminar</button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <AdminTable rows={posts} rowKey={post => post.id} empty="No hay posts todavía" columns={[
+          { heading: 'Artículo', cell: post => <div><strong>{post.title}</strong><small>{post.slug} · {post.readTime}</small></div> },
+          { heading: 'Estado', cell: post => <span className={post.published ? 'admin-status published' : 'admin-status'}>{post.published ? 'Publicado' : 'Borrador'}</span> },
+          { heading: 'Etiquetas', cell: post => post.tags.slice(0, 3).join(', ') || '—' },
+          { heading: 'Acciones', cell: post => <div className="admin-actions"><button onClick={() => handleEdit(post)}>Editar</button><button onClick={() => handleDelete(post.id)}>Eliminar</button></div> },
+        ]} />
       </div>
     </ProtectedRoute>
   );

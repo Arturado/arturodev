@@ -38,9 +38,9 @@ export default function ImageUpload({ value, onChange }: Props) {
         </div>
       )}
       <div className="flex gap-3 items-center">
-        <label className="cursor-pointer px-4 py-2 border border-gray-700 hover:border-violet-400 text-gray-400 hover:text-violet-400 text-sm rounded-xl transition-colors">
+        <label className="relative cursor-pointer px-4 py-2 border border-gray-700 hover:border-violet-400 text-gray-400 hover:text-violet-400 text-sm rounded-xl transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-500">
           {loading ? "Subiendo..." : value ? "Cambiar imagen" : "Subir imagen"}
-          <input type="file" accept={IMAGE_TYPES.join(",")} onChange={handleUpload} disabled={loading} className="hidden" />
+          <input type="file" accept={IMAGE_TYPES.join(",")} onChange={handleUpload} disabled={loading} aria-label="Seleccionar imagen" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
         </label>
         {value && (
           <button type="button" onClick={() => onChange("")} className="text-gray-600 hover:text-red-400 text-sm transition-colors">

@@ -9,6 +9,13 @@ export type HeroSlide = {
   ctaText: string;
   ctaTextEn?: string;
   ctaUrl: string;
+  secondaryCtaText?: string;
+  secondaryCtaTextEn?: string;
+  secondaryCtaUrl?: string;
+  backgroundColor?: string;
+  textColor?: string;
+  linkTarget?: string;
+  secondaryLinkTarget?: string;
   imageUrl?: string;
   order: number;
   isActive: boolean;

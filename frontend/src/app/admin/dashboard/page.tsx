@@ -80,41 +80,40 @@ function getGreeting() {
 export default function Dashboard() {
   const [stats, setStats] = useState({ projects: 0, posts: 0, messages: 0 });
   const [date, setDate] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const fetchStats = async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const [projects, posts, messages] = await Promise.all([
+        api.get('/projects/admin/all'), api.get('/posts/admin/all'), api.get('/contact'),
+      ]);
+      setStats({ projects: projects.data.length, posts: posts.data.length, messages: messages.data.length });
+    } catch { setError(true); }
+    finally { setLoading(false); }
+  };
 
   useEffect(() => {
-    setDate(
-      new Date().toLocaleDateString("es-AR", {
+    queueMicrotask(() => setDate(new Date().toLocaleDateString("es-AR", {
         weekday: "long",
         day: "numeric",
         month: "long",
-      })
-    );
-    const fetchStats = async () => {
-      try {
-        const [projects, posts, messages] = await Promise.all([
-          api.get("/projects/admin/all"),
-          api.get("/posts/admin/all"),
-          api.get("/contact"),
-        ]);
-        setStats({
-          projects: projects.data.length,
-          posts: posts.data.length,
-          messages: messages.data.length,
-        });
-      } catch {}
-    };
-    fetchStats();
+      })));
+    queueMicrotask(() => { void fetchStats(); });
   }, []);
 
   return (
     <ProtectedRoute>
-      <div>
+      <div className="admin-page admin-dashboard">
         <div className="mb-10">
           <p className="text-gray-600 text-sm font-mono mb-1 capitalize">{date}</p>
           <h1 className="text-2xl font-bold text-white">
             {getGreeting()}, Arturo
           </h1>
         </div>
+
+        {error && <div className="admin-alert" role="alert">No se pudieron cargar las estadísticas. <button type="button" onClick={() => void fetchStats()} disabled={loading}>Reintentar</button></div>}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {cardConfig.map((card) => (
@@ -129,7 +128,7 @@ export default function Dashboard() {
                 <span className="text-gray-700 text-xs font-mono">{card.description}</span>
               </div>
               <p className={`text-4xl font-bold ${card.colors.num} mb-1 tabular-nums`}>
-                {stats[card.key as keyof typeof stats]}
+                {loading ? '…' : error ? '—' : stats[card.key as keyof typeof stats]}
               </p>
               <p className="text-gray-500 text-sm">{card.label}</p>
             </div>
