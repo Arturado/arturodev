@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/data/projects";
@@ -8,6 +8,7 @@ import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 import { selectFeaturedProjects } from "./selectFeaturedProjects";
+import { useEditorialReveal } from "./editorialMotion";
 
 const featuredSlugs = [
   "skitotal",
@@ -64,6 +65,8 @@ export default function Work({ projects, config }: { projects: Project[]; config
   const [interacting, setInteracting] = useState(false);
   const [pausedByUser, setPausedByUser] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  useEditorialReveal(sectionRef, { selector: ".section-head, .editorial-featured-carousel, .editorial-all-projects" });
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -81,7 +84,7 @@ export default function Work({ projects, config }: { projects: Project[]; config
   if (config?.show_portfolio === "false") return null;
 
   return (
-    <section id="work" className="editorial-work" aria-labelledby="work-title">
+    <section ref={sectionRef} id="work" className="editorial-work" aria-labelledby="work-title">
       <div className="container">
         <div className="section-head">
           <div>
