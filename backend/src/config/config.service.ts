@@ -17,6 +17,7 @@ const DEFAULTS: Record<string, string> = {
   show_experience: 'true',
   show_portfolio: 'true',
   footer_copyright: '',
+  footer_links_v1: '',
   footer_link_1_label_es: '',
   footer_link_1_label_en: '',
   footer_link_1_href: '',
