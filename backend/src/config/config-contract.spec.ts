@@ -22,6 +22,50 @@ describe('config update contract', () => {
         .site_description,
     ).toBe('Una línea\nOtra línea');
   });
+  it('accepts a versioned ordered list of eight complete links', () => {
+    const links = Array.from({ length: 8 }, (_, index) => ({
+      labelEs: `Enlace ${index}`,
+      labelEn: `Link ${index}`,
+      href: `/portfolio/project-${index}`,
+    }));
+    expect(
+      validateConfigUpdate({
+        footer_links_v1: JSON.stringify({ version: 1, links }),
+      }).footer_links_v1,
+    ).toBeTruthy();
+  });
+  it('allows an empty versioned key in legacy GET/PUT round trips', () => {
+    expect(validateConfigUpdate({ footer_links_v1: '' })).toEqual({
+      footer_links_v1: '',
+    });
+  });
+  it.each([
+    { version: 2, links: [] },
+    {
+      version: 1,
+      links: Array.from({ length: 9 }, (_, index) => ({
+        labelEs: 'ES',
+        labelEn: 'EN',
+        href: `/portfolio/p-${index}`,
+      })),
+    },
+    { version: 1, links: [{ labelEs: '', labelEn: 'EN', href: '/blog' }] },
+    {
+      version: 1,
+      links: [{ labelEs: 'ES', labelEn: 'EN', href: 'http://example.com' }],
+    },
+    {
+      version: 1,
+      links: [
+        { labelEs: 'ES', labelEn: 'EN', href: '/blog' },
+        { labelEs: 'Otro', labelEn: 'Other', href: '/blog' },
+      ],
+    },
+  ])('rejects malformed or duplicate versioned links %p', (value) => {
+    expect(() =>
+      validateConfigUpdate({ footer_links_v1: JSON.stringify(value) }),
+    ).toThrow();
+  });
   it.each([
     { unknown: 'x' },
     { site_name: '<script>' },
