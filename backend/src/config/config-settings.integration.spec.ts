@@ -121,4 +121,50 @@ describe('Settings contract (local HTTP)', () => {
       .expect(400);
     expect(prisma.config.upsert).toHaveBeenCalledTimes(writes);
   });
+
+  it('persists editorial documents independently of Settings updates', async () => {
+    const http = () => request(app.getHttpServer());
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    const localized = { es: 'Texto', en: 'Text' };
+    const services = JSON.stringify({
+      version: 1,
+      heading: { eyebrow: localized, title: localized, description: localized },
+      items: [],
+    });
+    const collaboration = JSON.stringify({
+      version: 1,
+      heading: {
+        eyebrow: localized,
+        title: localized,
+        description: { es: '', en: '' },
+      },
+      modes: [],
+      method: { title: localized, steps: [] },
+      cta: { label: { es: '', en: '' }, href: '' },
+    });
+    await http()
+      .put('/config')
+      .send({ services_editorial_v1: services })
+      .expect(401);
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ services_editorial_v1: services })
+      .expect(200);
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ collaboration_editorial_v1: collaboration })
+      .expect(200);
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ footer_copyright: 'Nuevo texto' })
+      .expect(200);
+    const reloaded = await http().get('/config').expect(200);
+    const config = reloaded.body as Record<string, string>;
+    expect(config.services_editorial_v1).toBe(services);
+    expect(config.collaboration_editorial_v1).toBe(collaboration);
+    expect(config.footer_copyright).toBe('Nuevo texto');
+  });
 });
