@@ -578,7 +578,11 @@ body:has(.public-site) { background: #F7F6F2; }
 
 /* R01: editorial slide, scoped to the public hero. */
 .editorial-slide { min-height: min(760px, 100svh); display: flex; align-items: center; isolation: isolate; overflow: hidden; }
+.editorial-slide { transition: background-color .45s ease, color .45s ease; }
+.editorial-slide .hero-eyebrow, .editorial-slide .hero-description { color: inherit; }
 .editorial-slide-image, .editorial-slide-overlay { position: absolute; inset: 0; z-index: -1; }
+.editorial-slide-image { z-index: -2; opacity: 0; transition: opacity .5s ease; }
+.editorial-slide-image.is-active { opacity: 1; }
 .editorial-slide-overlay { background: linear-gradient(90deg, rgba(247,246,242,.94) 0%, rgba(247,246,242,.8) 55%, rgba(247,246,242,.28) 100%); }
 .editorial-slide-inner { position: relative; width: 100%; }
 .editorial-slide-controls { display: flex; align-items: center; gap: 16px; margin-top: 44px; font: 13px var(--font-mono); }

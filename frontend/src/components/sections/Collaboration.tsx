@@ -1,15 +1,19 @@
 "use client";
 
+import { useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useEditorialReveal } from "./editorialMotion";
 
 const modes = ["project", "embedded"] as const;
 const steps = ["diagnosis", "proposal", "implementation", "evolution"] as const;
 
 export default function Collaboration() {
   const { t } = useLanguage();
+  const sectionRef = useRef<HTMLElement>(null);
+  useEditorialReveal(sectionRef, { selector: ".editorial-collaboration-modes article, .editorial-method" });
 
   return (
-    <section id="colaboracion" className="editorial-collaboration" aria-labelledby="collaboration-title">
+    <section ref={sectionRef} id="colaboracion" className="editorial-collaboration" aria-labelledby="collaboration-title">
       <div className="container">
         <div className="section-head">
           <div>
