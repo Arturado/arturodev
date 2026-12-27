@@ -1,3 +1,4 @@
+import { cache } from 'react';
 export type Category = {
   id: string;
   name: string;
@@ -26,7 +27,7 @@ export type Post = {
 
 const API = process.env.API_URL || 'http://127.0.0.1:4000/api';
 
-export async function getPosts(): Promise<Post[]> {
+export const getPosts = cache(async (): Promise<Post[]> => {
   try {
     const res = await fetch(`${API}/posts`, { cache: 'no-store' });
     if (!res.ok) return [];
@@ -34,7 +35,7 @@ export async function getPosts(): Promise<Post[]> {
   } catch {
     return [];
   }
-}
+});
 
 export async function getPost(slug: string): Promise<Post | null> {
   try {

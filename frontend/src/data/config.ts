@@ -1,3 +1,4 @@
+import { cache } from 'react';
 const API = process.env.API_URL || 'http://127.0.0.1:4000/api';
 
 export type SiteConfig = {
@@ -14,7 +15,16 @@ export type SiteConfig = {
   show_blog: string;
   show_experience: string;
   show_portfolio: string;
+  footer_copyright?: string;
+  footer_link_1_label_es?: string; footer_link_1_label_en?: string; footer_link_1_href?: string;
+  footer_link_2_label_es?: string; footer_link_2_label_en?: string; footer_link_2_href?: string;
+  footer_link_3_label_es?: string; footer_link_3_label_en?: string; footer_link_3_href?: string;
 };
+
+export const PUBLIC_IDENTITY = { name: 'Arturo Vasquez', title: 'full-stack dev' };
+export function publicIdentity(config?: Partial<SiteConfig>) {
+  return { name: config?.site_name?.trim() || PUBLIC_IDENTITY.name, title: config?.site_title?.trim() || PUBLIC_IDENTITY.title };
+}
 
 export const PUBLIC_CONTACT_EMAIL = 'hola@arturodev.info';
 
@@ -22,7 +32,7 @@ export function getPublicContactEmail(config: Pick<SiteConfig, 'site_email'>): s
   return config.site_email?.trim() || PUBLIC_CONTACT_EMAIL;
 }
 
-export async function getConfig(): Promise<SiteConfig> {
+export const getConfig = cache(async (): Promise<SiteConfig> => {
   try {
     const res = await fetch(`${API}/config`, { cache: 'no-store' });
     if (!res.ok) return {} as SiteConfig;
@@ -30,4 +40,4 @@ export async function getConfig(): Promise<SiteConfig> {
   } catch {
     return {} as SiteConfig;
   }
-}
+});

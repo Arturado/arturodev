@@ -18,6 +18,10 @@ type Config = {
   show_blog: string;
   show_experience: string;
   show_portfolio: string;
+  footer_copyright: string;
+  footer_link_1_label_es: string; footer_link_1_label_en: string; footer_link_1_href: string;
+  footer_link_2_label_es: string; footer_link_2_label_en: string; footer_link_2_href: string;
+  footer_link_3_label_es: string; footer_link_3_label_en: string; footer_link_3_href: string;
 };
 
 export default function AdminSettings() {
@@ -35,14 +39,19 @@ export default function AdminSettings() {
     show_blog: "true",
     show_experience: "true",
     show_portfolio: "true",
+    footer_copyright: "",
+    footer_link_1_label_es: "", footer_link_1_label_en: "", footer_link_1_href: "",
+    footer_link_2_label_es: "", footer_link_2_label_en: "", footer_link_2_href: "",
+    footer_link_3_label_es: "", footer_link_3_label_en: "", footer_link_3_href: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     api.get("/config").then(res => {
-      setConfig(res.data);
+      setConfig(current => Object.fromEntries(Object.keys(current).map(key => [key, typeof res.data[key] === 'string' ? res.data[key] : current[key as keyof Config]])) as Config);
       setLoading(false);
     });
   }, []);
@@ -50,12 +59,13 @@ export default function AdminSettings() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSaveError(false);
     try {
       await api.put("/config", config);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -78,6 +88,7 @@ export default function AdminSettings() {
           <h1 className="text-2xl font-bold text-white">Configuración</h1>
           {saved && <span className="text-green-400 text-sm font-mono">✓ Guardado</span>}
         </div>
+        {saveError && <p role="alert" className="text-red-400 text-sm mb-4">No se pudo guardar. Revisa los campos y enlaces e inténtalo de nuevo.</p>}
 
         <form onSubmit={handleSubmit} className="space-y-8">
 
@@ -94,7 +105,7 @@ export default function AdminSettings() {
                 <div key={key}>
                   <label className="text-gray-600 text-xs font-mono mb-1 block">{label}</label>
                   <input
-                    value={(config as any)[key]}
+                    value={config[key as keyof Config]}
                     onChange={(e) => setConfig({ ...config, [key]: e.target.value })}
                     placeholder={placeholder}
                     className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors"
@@ -136,7 +147,7 @@ export default function AdminSettings() {
                 <div key={key}>
                   <label className="text-gray-600 text-xs font-mono mb-1 block">{label}</label>
                   <input
-                    value={(config as any)[key]}
+                    value={config[key as keyof Config]}
                     onChange={(e) => setConfig({ ...config, [key]: e.target.value })}
                     placeholder={placeholder}
                     className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors"
@@ -152,14 +163,13 @@ export default function AdminSettings() {
             <div className="flex flex-wrap gap-6">
               {[
                 { key: "show_portfolio", label: "Portfolio" },
-                { key: "show_experience", label: "Experiencia" },
                 { key: "show_blog", label: "Blog" },
               ].map(({ key, label }) => (
                 <div key={key} className="flex items-center gap-3">
                   <input
                     type="checkbox"
                     id={key}
-                    checked={(config as any)[key] === "true"}
+                    checked={config[key as keyof Config] === "true"}
                     onChange={(e) => setConfig({ ...config, [key]: e.target.checked ? "true" : "false" })}
                     className="w-4 h-4 accent-violet-500"
                   />
@@ -167,6 +177,20 @@ export default function AdminSettings() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
+            <h2 className="text-white font-semibold mb-6 pb-3 border-b border-gray-800">Footer</h2>
+            <label className="text-gray-400 text-sm block mb-2" htmlFor="footer-copyright">Copyright (sin año)</label>
+            <input id="footer-copyright" maxLength={180} value={config.footer_copyright} onChange={e => setConfig({ ...config, footer_copyright: e.target.value })} className="w-full bg-gray-800 text-white rounded-lg p-2 mb-5" />
+            {([1, 2, 3] as const).map(index => <div key={index} className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+              {(['label_es', 'label_en', 'href'] as const).map(field => {
+                const key = `footer_link_${index}_${field}` as keyof Config;
+                return <label key={field} className="text-gray-400 text-sm">{field === 'href' ? 'Destino HTTPS o sección interna' : `Texto ${field === 'label_es' ? 'ES' : 'EN'}`}
+                  <input value={config[key]} maxLength={field === 'href' ? 500 : 80} onChange={e => setConfig({ ...config, [key]: e.target.value })} className="w-full bg-gray-800 text-white rounded-lg p-2 mt-1" />
+                </label>;
+              })}
+            </div>)}
           </div>
 
           {/* Color primario */}

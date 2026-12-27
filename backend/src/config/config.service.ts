@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DEFAULTS: Record<string, string> = {
-  site_name: 'Mi Portfolio',
-  site_title: 'Full Stack Developer',
-  site_description: '+7 años construyendo productos digitales.',
-  site_email: 'hola@example.com',
+  site_name: 'Arturo Vasquez',
+  site_title: 'full-stack dev',
+  site_description:
+    'Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web.',
+  site_email: 'hola@arturodev.info',
   site_location: 'Santiago, Chile',
   site_available: 'true',
   social_github: '',
@@ -15,6 +16,16 @@ const DEFAULTS: Record<string, string> = {
   show_blog: 'true',
   show_experience: 'true',
   show_portfolio: 'true',
+  footer_copyright: '',
+  footer_link_1_label_es: '',
+  footer_link_1_label_en: '',
+  footer_link_1_href: '',
+  footer_link_2_label_es: '',
+  footer_link_2_label_en: '',
+  footer_link_2_href: '',
+  footer_link_3_label_es: '',
+  footer_link_3_label_en: '',
+  footer_link_3_href: '',
 };
 
 @Injectable()
@@ -24,7 +35,9 @@ export class ConfigService {
   async getAll(): Promise<Record<string, string>> {
     const items = await this.prisma.config.findMany();
     const result = { ...DEFAULTS };
-    items.forEach(item => { result[item.key] = item.value; });
+    items.forEach((item) => {
+      result[item.key] = item.value;
+    });
     return result;
   }
 
@@ -47,7 +60,7 @@ export class ConfigService {
         where: { key },
         update: { value },
         create: { key, value },
-      })
+      }),
     );
     return Promise.all(updates);
   }
