@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import ProtectedRoute from "@/components/admin/ProtectedRoute";
 import api from "@/lib/api";
+import { encodeFooterLinks, readFooterLinks, validateFooterLinks, type FooterLink } from '@/data/footerLinks';
 
 type Config = {
   site_name: string;
@@ -19,6 +20,7 @@ type Config = {
   show_experience: string;
   show_portfolio: string;
   footer_copyright: string;
+  footer_links_v1: string;
   footer_link_1_label_es: string; footer_link_1_label_en: string; footer_link_1_href: string;
   footer_link_2_label_es: string; footer_link_2_label_en: string; footer_link_2_href: string;
   footer_link_3_label_es: string; footer_link_3_label_en: string; footer_link_3_href: string;
@@ -40,32 +42,39 @@ export default function AdminSettings() {
     show_experience: "true",
     show_portfolio: "true",
     footer_copyright: "",
+    footer_links_v1: "",
     footer_link_1_label_es: "", footer_link_1_label_en: "", footer_link_1_href: "",
     footer_link_2_label_es: "", footer_link_2_label_en: "", footer_link_2_href: "",
     footer_link_3_label_es: "", footer_link_3_label_en: "", footer_link_3_href: "",
   });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
 
   useEffect(() => {
     api.get("/config").then(res => {
       setConfig(current => Object.fromEntries(Object.keys(current).map(key => [key, typeof res.data[key] === 'string' ? res.data[key] : current[key as keyof Config]])) as Config);
+      setFooterLinks(readFooterLinks(res.data));
       setLoading(false);
-    });
+    }).catch(() => { setLoadError(true); setLoading(false); });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaved(false);
+    const invalid = validateFooterLinks(footerLinks);
+    if (invalid) { setSaveError(invalid); return; }
     setSaving(true);
-    setSaveError(false);
+    setSaveError('');
     try {
-      await api.put("/config", config);
+      await api.put("/config", { ...config, footer_links_v1: encodeFooterLinks(footerLinks) });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {
-      setSaveError(true);
+      setSaveError('No se pudo guardar. Revisa los campos y enlaces e inténtalo de nuevo.');
     } finally {
       setSaving(false);
     }
@@ -81,14 +90,16 @@ export default function AdminSettings() {
     );
   }
 
+  if (loadError) return <ProtectedRoute><p role="alert" className="text-red-400">No se pudo cargar la configuración. Recarga la página para intentarlo de nuevo.</p></ProtectedRoute>;
+
   return (
     <ProtectedRoute>
       <div>
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl font-bold text-white">Configuración</h1>
-          {saved && <span className="text-green-400 text-sm font-mono">✓ Guardado</span>}
+          {saved && <span role="status" className="text-green-400 text-sm font-mono">✓ Guardado</span>}
         </div>
-        {saveError && <p role="alert" className="text-red-400 text-sm mb-4">No se pudo guardar. Revisa los campos y enlaces e inténtalo de nuevo.</p>}
+        {saveError && <p role="alert" className="text-red-400 text-sm mb-4">{saveError}</p>}
 
         <form onSubmit={handleSubmit} className="space-y-8">
 
@@ -183,38 +194,19 @@ export default function AdminSettings() {
             <h2 className="text-white font-semibold mb-6 pb-3 border-b border-gray-800">Footer</h2>
             <label className="text-gray-400 text-sm block mb-2" htmlFor="footer-copyright">Copyright (sin año)</label>
             <input id="footer-copyright" maxLength={180} value={config.footer_copyright} onChange={e => setConfig({ ...config, footer_copyright: e.target.value })} className="w-full bg-gray-800 text-white rounded-lg p-2 mb-5" />
-            {([1, 2, 3] as const).map(index => <div key={index} className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-              {(['label_es', 'label_en', 'href'] as const).map(field => {
-                const key = `footer_link_${index}_${field}` as keyof Config;
-                return <label key={field} className="text-gray-400 text-sm">{field === 'href' ? 'Destino HTTPS o sección interna' : `Texto ${field === 'label_es' ? 'ES' : 'EN'}`}
-                  <input value={config[key]} maxLength={field === 'href' ? 500 : 80} onChange={e => setConfig({ ...config, [key]: e.target.value })} className="w-full bg-gray-800 text-white rounded-lg p-2 mt-1" />
-                </label>;
-              })}
-            </div>)}
-          </div>
-
-          {/* Color primario */}
-          <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
-            <h2 className="text-white font-semibold mb-6 pb-3 border-b border-gray-800">Apariencia</h2>
-            <div className="flex items-center gap-4">
-              <div>
-                <label className="text-gray-600 text-xs font-mono mb-1 block">Color primario</label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="color"
-                    value={config.primary_color}
-                    onChange={(e) => setConfig({ ...config, primary_color: e.target.value })}
-                    className="w-10 h-10 rounded-lg cursor-pointer bg-transparent border-0"
-                  />
-                  <input
-                    value={config.primary_color}
-                    onChange={(e) => setConfig({ ...config, primary_color: e.target.value })}
-                    placeholder="#7c3aed"
-                    className="w-32 bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors"
-                  />
-                </div>
+            {footerLinks.map((link, index) => <div key={index} className="border border-gray-700 rounded-lg p-3 mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {([['labelEs', 'Texto ES'], ['labelEn', 'Texto EN'], ['href', 'Destino HTTPS o interno']] as const).map(([field, label]) => <label key={field} className="text-gray-400 text-sm">{label}
+                  <input value={link[field]} maxLength={field === 'href' ? 500 : 80} onChange={e => setFooterLinks(current => current.map((item, position) => position === index ? { ...item, [field]: e.target.value } : item))} className="w-full bg-gray-800 text-white rounded-lg p-2 mt-1" />
+                </label>)}
               </div>
-            </div>
+              <div className="flex gap-2 mt-3">
+                <button type="button" disabled={index === 0} onClick={() => setFooterLinks(current => { const next = [...current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; })} aria-label={`Subir enlace ${index + 1}`} className="px-3 py-1 border rounded disabled:opacity-40">↑</button>
+                <button type="button" disabled={index === footerLinks.length - 1} onClick={() => setFooterLinks(current => { const next = [...current]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; return next; })} aria-label={`Bajar enlace ${index + 1}`} className="px-3 py-1 border rounded disabled:opacity-40">↓</button>
+                <button type="button" onClick={() => setFooterLinks(current => current.filter((_, position) => position !== index))} className="px-3 py-1 border rounded">Eliminar</button>
+              </div>
+            </div>)}
+            <button type="button" disabled={footerLinks.length >= 8} onClick={() => setFooterLinks(current => [...current, { labelEs: '', labelEn: '', href: '' }])} className="px-3 py-2 border rounded disabled:opacity-40">+ Agregar enlace</button>
           </div>
 
           <button

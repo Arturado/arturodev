@@ -5,16 +5,15 @@ import { getPublicContactEmail, publicIdentity, type SiteConfig } from "@/data/c
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trackEvent, type ProfileKind } from "@/lib/analytics";
 import { publicLinks, visiblePublicLinks, type PublicAvailability } from './publicNavigation';
+import { readFooterLinks } from '@/data/footerLinks';
 
 export default function Footer({ config, available }: { config: SiteConfig; available: PublicAvailability }) {
   const { t, locale } = useLanguage();
   const year = new Date().getFullYear();
   const identity = publicIdentity(config);
   const navLinks = visiblePublicLinks(config, available);
-  const extraLinks = ([1, 2, 3] as const).map(index => ({
-    href: config[`footer_link_${index}_href`]?.trim() || '',
-    label: (locale === 'en' ? config[`footer_link_${index}_label_en`] || config[`footer_link_${index}_label_es`] : config[`footer_link_${index}_label_es`])?.trim() || '',
-  })).filter(link => link.href && link.label && (!publicLinks.some(nav => nav.href === link.href) || navLinks.some(nav => nav.href === link.href)));
+  const extraLinks = readFooterLinks(config).map(link => ({ href: link.href, label: locale === 'en' ? link.labelEn || link.labelEs : link.labelEs }))
+    .filter(link => !publicLinks.some(nav => nav.href === link.href) || navLinks.some(nav => nav.href === link.href));
 
   const email = getPublicContactEmail(config);
   const socials = [
@@ -44,7 +43,7 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
 
   return (
     <footer className="footer">
-      <div className="footer-grid">
+      <div className={`footer-grid ${extraLinks.length ? 'footer-grid-extra' : ''}`}>
         <div className="footer-col">
           <div className="footer-name">{identity.name}</div>
           <span className="footer-copy">© {year} — {config.footer_copyright?.trim() || t("footer.credit")}</span>
@@ -56,13 +55,16 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
               {t(link.key)}
             </Link>
           ))}
-          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={link.href}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
           <Link href={locale === 'en' ? '/privacidad?lang=en' : '/privacidad'}>
             {locale === 'en' ? 'Privacy policy' : 'Política de privacidad'}
           </Link>
         </nav>
 
-        <div className="footer-col">
+        {extraLinks.length > 0 && <nav className="footer-col footer-extra" aria-label={locale === 'en' ? 'Additional links' : 'Enlaces adicionales'}>
+          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={link.href}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
+        </nav>}
+
+        <div className="footer-col footer-socials">
           {socials.map((social) => (
             <a
               key={social.label}
