@@ -106,10 +106,15 @@ export default function ConversationDemo() {
   const inFlight = useRef(false);
   const [errorCode, setErrorCode] = useState<number | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const previousStepRef = useRef(state.stepId);
   const progress = progressState(state);
   const category = categories.find(item => item.id === state.categoryId);
   const question = state.stepId === 'urgent_choice' ? urgentQuestion : questionById(state.stepId);
-  useEffect(() => { titleRef.current?.focus(); }, [state.stepId]);
+  useEffect(() => {
+    if (previousStepRef.current === state.stepId) return;
+    previousStepRef.current = state.stepId;
+    titleRef.current?.focus();
+  }, [state.stepId]);
   const error = state.errors[0] ? ({
     name: locale === 'es' ? 'Escribe tu nombre (máximo 120 caracteres).' : 'Enter your name (up to 120 characters).',
     email: locale === 'es' ? 'Escribe un correo válido.' : 'Enter a valid email address.',
