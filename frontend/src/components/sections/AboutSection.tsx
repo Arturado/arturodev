@@ -1,18 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import Image from "next/image";
-import { motion } from "motion/react";
 import type { AboutData } from "@/data/about";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 import { resolveAboutPhoto } from "./resolveAboutPhoto";
-
-const EASE = [0.2, 0.8, 0.2, 1] as const;
+import { useEditorialReveal } from "./editorialMotion";
 
 export default function AboutSection({ about }: { about: AboutData | null }) {
   const { t, locale } = useLanguage();
-  const [photoAspectRatio, setPhotoAspectRatio] = useState(1);
+  const sectionRef = useRef<HTMLElement>(null);
+  useEditorialReveal(sectionRef, { selector: ".editorial-about-visual, .editorial-about-copy" });
 
   const bio = about ? pick(about.bio, about.bioEn, locale) : "";
   if (!about || !bio.trim()) return null;
@@ -21,7 +20,7 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
   const photoSrc = resolveAboutPhoto(about.photoUrl);
 
   return (
-    <section id="about">
+    <section ref={sectionRef} id="about">
       <div className="container">
         <div className="section-head">
           <div>
@@ -30,15 +29,9 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
           </div>
         </div>
         <div className="grid items-center gap-12 lg:grid-cols-12">
-          <motion.div
-            className="lg:col-span-5"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: EASE }}
-          >
+          <div className="editorial-about-visual lg:col-span-5">
             {photoSrc ? (
-              <div className="editorial-about-photo" style={{ aspectRatio: photoAspectRatio }}>
+              <div className="editorial-about-photo" style={{ aspectRatio: "3 / 4" }}>
                 <Image
                   src={photoSrc}
                   alt="Arturo Vasquez"
@@ -46,10 +39,6 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
                   quality={90}
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   style={{ objectFit: "contain" }}
-                  onLoad={(event) => {
-                    const { naturalWidth, naturalHeight } = event.currentTarget;
-                    if (naturalWidth && naturalHeight) setPhotoAspectRatio(naturalWidth / naturalHeight);
-                  }}
                 />
               </div>
             ) : (
@@ -74,15 +63,9 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
                 </span>
               </div>
             )}
-          </motion.div>
+          </div>
 
-          <motion.div
-            className="lg:col-span-7"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-          >
+          <div className="editorial-about-copy lg:col-span-7">
             <div style={{ color: "var(--fg-mute)", fontSize: 16, lineHeight: 1.75, maxWidth: "60ch" }}>
               {paragraphs.map((p, i) => (
                 <p key={i} className={i > 0 ? "mt-4" : ""}>
@@ -91,7 +74,7 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
               ))}
             </div>
 
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
