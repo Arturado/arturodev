@@ -41,9 +41,11 @@ test("R3 home keeps project, recruiter and client routes and section order", () 
   assert.match(services, /id="stack"[^>]+aria-hidden="true"/);
   for (const component of ["Navbar", "Footer"]) {
     const layout = source(`components/layout/${component}.tsx`);
-    assert.match(layout, /href: "\/#servicios"/);
-    assert.match(layout, /href: "\/curriculum"/);
+    assert.match(layout, /visiblePublicLinks\(config, available\)/);
   }
+  const navigation = source('components/layout/publicNavigation.ts');
+  assert.match(navigation, /href: '\/#servicios'/);
+  assert.match(navigation, /href: '\/curriculum'/);
   const navbar = source("components/layout/Navbar.tsx");
   assert.doesNotMatch(navbar, /0\{i \+ 1\}/);
   for (const locale of ["es", "en"]) {

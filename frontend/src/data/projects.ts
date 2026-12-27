@@ -1,3 +1,4 @@
+import { cache } from 'react';
 export type Project = {
   id: string;
   slug: string;
@@ -18,7 +19,7 @@ export type Project = {
 
 const API = process.env.API_URL || 'http://127.0.0.1:4000/api';
 
-export async function getProjects(): Promise<Project[]> {
+export const getProjects = cache(async (): Promise<Project[]> => {
   try {
     const res = await fetch(`${API}/projects`, { cache: 'no-store' });
     if (!res.ok) return [];
@@ -26,7 +27,7 @@ export async function getProjects(): Promise<Project[]> {
   } catch {
     return [];
   }
-}
+});
 
 export async function getProject(slug: string): Promise<Project | null> {
   try {

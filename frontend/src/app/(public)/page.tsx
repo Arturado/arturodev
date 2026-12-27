@@ -36,7 +36,7 @@ export default async function HomePage() {
       <Services />
       <Collaboration />
       <AboutSection about={about} />
-      <Blog posts={posts} config={config} />
+      {config.show_blog !== 'false' && <Blog posts={posts} config={config} />}
       <ConversationDemo />
     </div>
   );
