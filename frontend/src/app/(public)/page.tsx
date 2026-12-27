@@ -12,6 +12,7 @@ import { getProjects } from "@/data/projects";
 import { getPosts } from "@/data/posts";
 import { getConfig } from "@/data/config";
 import { getAbout } from "@/data/about";
+import { readServices, readCollaboration } from '@/data/editorialContent';
 
 export const metadata: Metadata = {
   title: { absolute: "Arturo Vásquez — Senior Full-Stack Developer" },
@@ -33,8 +34,8 @@ export default async function HomePage() {
     <div className="editorial-home">
       {slides.length ? <HeroSlider slides={slides} /> : <Hero />}
       <Work projects={projects} config={config} />
-      <Services />
-      <Collaboration />
+      <Services document={readServices(config)} />
+      <Collaboration document={readCollaboration(config)} />
       <AboutSection about={about} />
       {config.show_blog !== 'false' && <Blog posts={posts} config={config} />}
       <ConversationDemo />
