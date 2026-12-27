@@ -247,14 +247,18 @@ section { padding: var(--section-pad-y) 0; position: relative; }
 .footer { background: #0A0A0A; border-top: 1px solid var(--line); padding: 64px var(--container-pad-x) 40px; color: var(--fg-mute); }
 .footer-grid { display: grid; grid-template-columns: 1fr; gap: 36px; max-width: 1440px; margin: 0 auto; }
 @media (min-width: 720px) { .footer-grid { grid-template-columns: repeat(3, 1fr); } }
+.footer-grid-extra { align-items: start; }
+@media (min-width: 720px) and (max-width: 999px) { .footer-grid-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .footer-grid-extra { grid-template-columns: 1.25fr 1fr 1fr 1fr; } }
 .footer-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.02em; color: var(--fg); margin-bottom: 10px; }
 .footer-copy { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--fg-faint); }
 .footer-col { display: flex; flex-direction: column; }
 .footer-col a { color: var(--fg-mute); font-size: 14px; padding: 4px 0; transition: color 0.2s; width: fit-content; }
 .footer-col a:hover { color: var(--fg); }
 @media (min-width: 720px) {
-  .footer-col:nth-child(3) { align-items: flex-end; }
+  .footer-socials { align-items: flex-end; }
 }
+@media (min-width: 720px) and (max-width: 999px) { .footer-grid-extra .footer-socials { align-items: flex-start; } }
 
 /* Rich text (detalle de proyecto / post) ----------------------------------- */
 .rich-text { color: var(--fg-mute); font-size: 17px; line-height: 1.75; max-width: 70ch; }

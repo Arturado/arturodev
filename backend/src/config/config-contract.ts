@@ -28,6 +28,7 @@ const internalDestinations = new Set([
   '/privacidad',
 ]);
 const footerKey = /^footer_link_[1-3]_(label_es|label_en|href)$/;
+const footerLinkFields = ['labelEs', 'labelEn', 'href'];
 const internalDestination = (value: string) =>
   internalDestinations.has(value) ||
   /^\/(portfolio|blog)\/[a-z0-9-]+$/.test(value);
@@ -40,6 +41,74 @@ const unsafeText = (value: string, multiline = false) =>
       !(multiline && (char === '\n' || char === '\r')),
   );
 
+function validFooterHref(value: string): boolean {
+  if (internalDestination(value)) return true;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      value.length <= 500
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function validateFooterLinksJson(value: string): void {
+  if (value.length > 6000)
+    throw new BadRequestException('Lista de enlaces demasiado larga');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new BadRequestException('Lista de enlaces inválida');
+  }
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    Array.isArray(parsed) ||
+    !('version' in parsed) ||
+    parsed.version !== 1 ||
+    !('links' in parsed) ||
+    !Array.isArray(parsed.links) ||
+    Object.keys(parsed).sort().join(',') !== 'links,version' ||
+    parsed.links.length > 8
+  )
+    throw new BadRequestException('Lista de enlaces inválida');
+  const seen = new Set<string>();
+  for (const item of parsed.links as unknown[]) {
+    if (
+      !item ||
+      typeof item !== 'object' ||
+      Array.isArray(item) ||
+      Object.keys(item).sort().join(',') !==
+        footerLinkFields.slice().sort().join(',')
+    )
+      throw new BadRequestException('Enlace inválido');
+    const link = item as Record<string, unknown>;
+    if (
+      typeof link.labelEs !== 'string' ||
+      typeof link.labelEn !== 'string' ||
+      typeof link.href !== 'string' ||
+      !link.labelEs.trim() ||
+      !link.labelEn.trim() ||
+      !link.href.trim() ||
+      link.href !== link.href.trim() ||
+      link.labelEs.length > 80 ||
+      link.labelEn.length > 80 ||
+      unsafeText(link.labelEs) ||
+      unsafeText(link.labelEn) ||
+      !validFooterHref(link.href)
+    )
+      throw new BadRequestException('Enlace inválido');
+    const normalized = link.href.trim().toLowerCase();
+    if (seen.has(normalized)) throw new BadRequestException('Enlace duplicado');
+    seen.add(normalized);
+  }
+}
+
 export function validateConfigUpdate(input: unknown): Record<string, string> {
   if (!input || typeof input !== 'object' || Array.isArray(input))
     throw new BadRequestException('Configuración inválida');
@@ -47,10 +116,15 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
   if (entries.length > 40) throw new BadRequestException('Demasiadas claves');
   const result: Record<string, string> = {};
   for (const [key, value] of entries) {
-    if (typeof value !== 'string' || value.length > 2048)
+    if (
+      typeof value !== 'string' ||
+      value.length > (key === 'footer_links_v1' ? 6000 : 2048)
+    )
       throw new BadRequestException(`Valor inválido: ${key}`);
     const textLimit = textLimits[key];
-    if (textLimit) {
+    if (key === 'footer_links_v1') {
+      if (value) validateFooterLinksJson(value);
+    } else if (textLimit) {
       if (
         value.length > textLimit ||
         unsafeText(value, key === 'site_description')

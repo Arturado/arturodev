@@ -94,6 +94,25 @@ describe('Settings contract (local HTTP)', () => {
       footer_link_1_label_en: 'Portfolio',
       footer_link_1_href: '/#work',
     });
+    const ordered = JSON.stringify({
+      version: 1,
+      links: [
+        { labelEs: 'Blog', labelEn: 'Blog', href: '/blog' },
+        { labelEs: 'Proyectos', labelEn: 'Projects', href: '/#work' },
+      ],
+    });
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ footer_links_v1: ordered })
+      .expect(200);
+    const afterListSave = await http().get('/config').expect(200);
+    expect((afterListSave.body as Record<string, string>).footer_links_v1).toBe(
+      ordered,
+    );
+    expect(
+      (afterListSave.body as Record<string, string>).footer_link_1_href,
+    ).toBe('/#work');
     const writes = prisma.config.upsert.mock.calls.length;
     await http()
       .put('/config')
