@@ -1,22 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { getPublicContactEmail, type SiteConfig } from "@/data/config";
+import { getPublicContactEmail, publicIdentity, type SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trackEvent, type ProfileKind } from "@/lib/analytics";
+import { publicLinks, visiblePublicLinks, type PublicAvailability } from './publicNavigation';
 
-const navLinks = [
-  { key: "nav.work", href: "/#work" },
-  { key: "nav.stack", href: "/#servicios" },
-  { key: "nav.about", href: "/#about" },
-  { key: "nav.journal", href: "/#blog" },
-  { key: "nav.resume", href: "/curriculum" },
-  { key: "nav.contact", href: "/#contacto" },
-] as const;
-
-export default function Footer({ config }: { config: SiteConfig }) {
+export default function Footer({ config, available }: { config: SiteConfig; available: PublicAvailability }) {
   const { t, locale } = useLanguage();
   const year = new Date().getFullYear();
+  const identity = publicIdentity(config);
+  const navLinks = visiblePublicLinks(config, available);
+  const extraLinks = ([1, 2, 3] as const).map(index => ({
+    href: config[`footer_link_${index}_href`]?.trim() || '',
+    label: (locale === 'en' ? config[`footer_link_${index}_label_en`] || config[`footer_link_${index}_label_es`] : config[`footer_link_${index}_label_es`])?.trim() || '',
+  })).filter(link => link.href && link.label && (!publicLinks.some(nav => nav.href === link.href) || navLinks.some(nav => nav.href === link.href)));
 
   const email = getPublicContactEmail(config);
   const socials = [
@@ -48,8 +46,8 @@ export default function Footer({ config }: { config: SiteConfig }) {
     <footer className="footer">
       <div className="footer-grid">
         <div className="footer-col">
-          <div className="footer-name">Arturo Vasquez</div>
-          <span className="footer-copy">© {year} — {t("footer.credit")}</span>
+          <div className="footer-name">{identity.name}</div>
+          <span className="footer-copy">© {year} — {config.footer_copyright?.trim() || t("footer.credit")}</span>
         </div>
 
         <nav className="footer-col" aria-label="Footer">
@@ -58,6 +56,7 @@ export default function Footer({ config }: { config: SiteConfig }) {
               {t(link.key)}
             </Link>
           ))}
+          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={link.href}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
           <Link href={locale === 'en' ? '/privacidad?lang=en' : '/privacidad'}>
             {locale === 'en' ? 'Privacy policy' : 'Política de privacidad'}
           </Link>

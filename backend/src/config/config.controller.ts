@@ -1,6 +1,7 @@
 import { Controller, Get, Put, Body, UseGuards } from '@nestjs/common';
 import { ConfigService } from './config.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { validateConfigUpdate } from './config-contract';
 
 @Controller('config')
 export class ConfigController {
@@ -14,6 +15,6 @@ export class ConfigController {
   @Put()
   @UseGuards(JwtAuthGuard)
   setMany(@Body() body: Record<string, string>) {
-    return this.configService.setMany(body);
+    return this.configService.setMany(validateConfigUpdate(body));
   }
 }

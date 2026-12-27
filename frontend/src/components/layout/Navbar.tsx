@@ -5,22 +5,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { publicIdentity, type SiteConfig } from '@/data/config';
+import { visiblePublicLinks, type PublicAvailability } from './publicNavigation';
 
-const links = [
-  { key: "nav.work", href: "/#work" },
-  { key: "nav.stack", href: "/#servicios" },
-  { key: "nav.about", href: "/#about" },
-  { key: "nav.journal", href: "/#blog" },
-  { key: "nav.resume", href: "/curriculum" },
-  { key: "nav.contact", href: "/#contacto" },
-] as const;
-
-export default function Navbar() {
+export default function Navbar({ config, available }: { config: SiteConfig; available: PublicAvailability }) {
   const { t, locale, setLocale } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const links = visiblePublicLinks(config, available);
+  const identity = publicIdentity(config);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -47,8 +42,8 @@ export default function Navbar() {
       >
         <Link href="/" className="nav-mono" onClick={() => setMenuOpen(false)}>
           <span className="dot" />
-          <span className="av">Arturo Vasquez</span>
-          <span className="role">/ full-stack dev</span>
+          <span className="av">{identity.name}</span>
+          <span className="role">/ {identity.title}</span>
         </Link>
 
         <nav className="nav-links">
