@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import type { HeroSlide } from '@/data/heroSlides';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { publishedHeroSlides, heroText, shouldRotateHero, safeHeroHref } from './hero-state';
+import { useHeroEntrance } from './editorialMotion';
 
 export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const { locale } = useLanguage();
   const active = publishedHeroSlides(slides);
   const [index, setIndex] = useState(0);
+  const [previousIndex, setPreviousIndex] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -22,27 +24,43 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   }, []);
   useEffect(() => {
     if (!shouldRotateHero(active.length, paused, interacting, reduced) || document.visibilityState !== 'visible') return;
-    const timer = window.setInterval(() => setIndex(current => (current + 1) % active.length), 8000);
+    const timer = window.setInterval(() => {
+      setPreviousIndex(index);
+      setIndex(current => (current + 1) % active.length);
+    }, 8000);
     return () => window.clearInterval(timer);
-  }, [active.length, paused, interacting, reduced]);
+  }, [active.length, index, paused, interacting, reduced]);
   const slide = active[index] ?? active[0];
+  const copyRef = useRef<HTMLDivElement>(null);
+  useHeroEntrance(copyRef, slide?.id ?? '');
   if (!slide) return null;
   const pick = (es: string, en?: string) => heroText(es, en, locale);
   const background = /^#[0-9a-fA-F]{6}$/.test(slide.backgroundColor ?? '') ? slide.backgroundColor : '#F7F6F2';
   const color = /^#[0-9a-fA-F]{6}$/.test(slide.textColor ?? '') ? slide.textColor : '#191919';
   const cta = safeHeroHref(slide.ctaUrl, slide.linkTarget);
   const secondary = safeHeroHref(slide.secondaryCtaUrl, slide.secondaryLinkTarget);
-  const go = (offset: number) => { setPaused(true); setIndex(current => (current + offset + active.length) % active.length); };
+  const go = (offset: number) => {
+    setPaused(true);
+    setPreviousIndex(index);
+    setIndex(current => (current + offset + active.length) % active.length);
+  };
+  const imageIndices = [...new Set([previousIndex, index, (index + 1) % active.length])]
+    .filter((imageIndex): imageIndex is number => imageIndex !== null && Boolean(active[imageIndex]?.imageUrl));
 
   return (
     <section className="editorial-hero editorial-slide" aria-label={locale === 'es' ? 'Presentación' : 'Introduction'} aria-roledescription={active.length > 1 ? 'carousel' : undefined}
       style={{ backgroundColor: background, color }} onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)}
       onFocusCapture={() => setInteracting(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}
       onTouchStart={() => setInteracting(true)} onTouchEnd={() => setInteracting(false)}>
-      {slide.imageUrl && <div className="editorial-slide-image"><Image src={slide.imageUrl} alt="" fill priority sizes="100vw" quality={75} className="object-cover" /></div>}
+      {imageIndices.map(imageIndex => {
+        const imageSlide = active[imageIndex]!;
+        return <div key={imageSlide.id} className={`editorial-slide-image ${imageIndex === index ? 'is-active' : ''}`} aria-hidden="true">
+          <Image src={imageSlide.imageUrl!} alt="" fill priority={imageIndex === 0} loading={imageIndex === 0 ? undefined : 'eager'} sizes="100vw" quality={75} className="object-cover" />
+        </div>;
+      })}
       {slide.imageUrl && <div className="editorial-slide-overlay" aria-hidden="true" style={{ background: `linear-gradient(90deg, ${background}f2 0%, ${background}cc 55%, ${background}55 100%)` }} />}
       <div className="container editorial-slide-inner" key={slide.id}>
-        <div className="hero-copy">
+        <div ref={copyRef} className="hero-copy">
           {pick(slide.subtitle, slide.subtitleEn) && <p className="hero-eyebrow">{pick(slide.subtitle, slide.subtitleEn)}</p>}
           <h1>{pick(slide.title, slide.titleEn)}</h1>
           <p className="hero-description">{pick(slide.description, slide.descriptionEn)}</p>

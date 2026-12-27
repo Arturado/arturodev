@@ -1,14 +1,18 @@
 "use client";
 
+import { useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useHeroEntrance } from "./editorialMotion";
 
 export default function Hero() {
   const { t } = useLanguage();
+  const copyRef = useRef<HTMLDivElement>(null);
+  useHeroEntrance(copyRef, "editorial");
 
   return (
     <section className="editorial-hero" aria-labelledby="hero-title">
       <div className="container">
-        <div className="hero-copy">
+        <div ref={copyRef} className="hero-copy">
           <p className="hero-eyebrow">{t("hero.identity.r3")}</p>
           <h1 id="hero-title">{t("hero.headline")}</h1>
           <p className="hero-description">{t("hero.description")}</p>
