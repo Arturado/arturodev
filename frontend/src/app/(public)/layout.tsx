@@ -6,6 +6,7 @@ import ReducedMotionProvider from "@/components/providers/ReducedMotionProvider"
 import { getAbout } from "@/data/about";
 import { getPosts } from "@/data/posts";
 import { getProjects } from "@/data/projects";
+import { orderedVisible, readServices, readCollaboration } from '@/data/editorialContent';
 
 export default async function PublicLayout({
   children,
@@ -13,7 +14,9 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const [config, about, posts, projects] = await Promise.all([getConfig(), getAbout(), getPosts(), getProjects()]);
-  const available = { about: Boolean(about?.bio?.trim()), blog: posts.some(post => post.published), work: projects.some(project => project.published) };
+  const services = readServices(config);
+  const collaboration = readCollaboration(config);
+  const available = { about: Boolean(about?.bio?.trim()), blog: posts.some(post => post.published), work: projects.some(project => project.published), services: orderedVisible(services.items).length > 0, collaboration: orderedVisible(collaboration.modes).length > 0 || orderedVisible(collaboration.method.steps).length > 0 };
 
   return (
     <ReducedMotionProvider>

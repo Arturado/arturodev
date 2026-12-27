@@ -1,41 +1,23 @@
 "use client";
 
-import { useRef } from "react";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { useEditorialReveal } from "./editorialMotion";
+import { useRef } from 'react';
+import { useLanguage, type Locale } from '@/contexts/LanguageContext';
+import { orderedVisible, type CollaborationDocument } from '@/data/editorialContent';
+import { useEditorialReveal } from './editorialMotion';
 
-const modes = ["project", "embedded"] as const;
-const steps = ["diagnosis", "proposal", "implementation", "evolution"] as const;
-
-export default function Collaboration() {
-  const { t } = useLanguage();
+export default function Collaboration({ document, previewLocale }: { document: CollaborationDocument; previewLocale?: Locale }) {
+  const { locale: siteLocale } = useLanguage();
+  const locale = previewLocale ?? siteLocale;
   const sectionRef = useRef<HTMLElement>(null);
-  useEditorialReveal(sectionRef, { selector: ".editorial-collaboration-modes article, .editorial-method" });
-
-  return (
-    <section ref={sectionRef} id="colaboracion" className="editorial-collaboration" aria-labelledby="collaboration-title">
-      <div className="container">
-        <div className="section-head">
-          <div>
-            <div className="section-num">{t("collaboration.pre")}</div>
-            <h2 id="collaboration-title" className="section-title">{t("collaboration.title")}</h2>
-          </div>
-        </div>
-        <div className="editorial-collaboration-modes">
-          {modes.map((mode) => (
-            <article key={mode}>
-              <h3>{t(`collaboration.${mode}.title`)}</h3>
-              <p>{t(`collaboration.${mode}.description`)}</p>
-            </article>
-          ))}
-        </div>
-        <div className="editorial-method">
-          <h3>{t("method.title")}</h3>
-          <ol aria-label={t("method.title")}>
-            {steps.map((step, index) => <li key={step}><span aria-hidden="true">0{index + 1}</span>{t(`method.${step}`)}</li>)}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
+  useEditorialReveal(sectionRef, { selector: '.editorial-collaboration-modes article, .editorial-method' });
+  const modes = orderedVisible(document.modes);
+  const steps = orderedVisible(document.method.steps);
+  if (!modes.length && !steps.length) return null;
+  const text = (value: { es: string; en: string }) => value[locale] || value.es;
+  return <section ref={sectionRef} id="colaboracion" className="editorial-collaboration" aria-labelledby="collaboration-title"><div className="container">
+    <div className="section-head"><div><div className="section-num">{text(document.heading.eyebrow)}</div><h2 id="collaboration-title" className="section-title">{text(document.heading.title)}</h2></div>{text(document.heading.description) && <p className="section-lede">{text(document.heading.description)}</p>}</div>
+    {modes.length > 0 && <div className="editorial-collaboration-modes">{modes.map(mode => <article key={mode.id}><h3>{text(mode.title)}</h3><p>{text(mode.description)}</p></article>)}</div>}
+    {steps.length > 0 && <div className="editorial-method"><h3>{text(document.method.title)}</h3><ol aria-label={text(document.method.title)}>{steps.map((step, index) => <li key={step.id}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{text(step.text)}</li>)}</ol></div>}
+    {document.cta.href && <a className="editorial-content-cta" href={document.cta.href} target={document.cta.href.startsWith('https://') ? '_blank' : undefined} rel={document.cta.href.startsWith('https://') ? 'noopener noreferrer' : undefined}>{text(document.cta.label)} <span aria-hidden="true">↗</span></a>}
+  </div></section>;
 }

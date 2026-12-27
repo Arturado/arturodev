@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 const links = [
   ['Dashboard', '/admin/dashboard'], ['About', '/admin/about'], ['Proyectos', '/admin/projects'],
+  ['Servicios', '/admin/services'], ['Colaboración', '/admin/collaboration'],
   ['Experiencia', '/admin/experience'], ['Posts', '/admin/posts'], ['Categorías', '/admin/categories'],
   ['Mensajes', '/admin/messages'], ['Comentarios', '/admin/comments'], ['Hero Slides', '/admin/hero-slides'],
   ['Currículum', '/admin/curriculum'], ['Configuración', '/admin/settings'],
