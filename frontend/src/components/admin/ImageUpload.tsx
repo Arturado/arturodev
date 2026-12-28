@@ -8,9 +8,12 @@ import { IMAGE_TYPES } from "@/lib/upload-policy.mjs";
 type Props = {
   value: string;
   onChange: (url: string) => void;
+  previewClassName?: string;
+  previewFit?: "cover" | "contain";
+  previewSizes?: string;
 };
 
-export default function ImageUpload({ value, onChange }: Props) {
+export default function ImageUpload({ value, onChange, previewClassName = "w-full aspect-video", previewFit = "cover", previewSizes = "100vw" }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -33,8 +36,8 @@ export default function ImageUpload({ value, onChange }: Props) {
   return (
     <div className="space-y-3">
       {value && (
-        <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-gray-700">
-          <Image src={value} alt="Preview" fill className="object-cover" />
+        <div className={`relative ${previewClassName} rounded-xl overflow-hidden border border-gray-700`}>
+          <Image src={value} alt="Vista previa de la imagen" fill sizes={previewSizes} className={previewFit === "contain" ? "object-contain" : "object-cover"} />
         </div>
       )}
       <div className="flex gap-3 items-center">
