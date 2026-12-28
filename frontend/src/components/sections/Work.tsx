@@ -6,6 +6,8 @@ import Link from "next/link";
 import type { Project } from "@/data/projects";
 import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { publicHref } from '@/lib/publicRoutes';
+import { hasEnglishProject } from '@/lib/publicSeo';
 import { pick } from "@/utils/i18n";
 import { FALLBACK_FEATURED_SLUGS, selectConfiguredFeaturedProjects, selectFeaturedProjects } from "./selectFeaturedProjects";
 import { readFeaturedProjectIds } from "@/data/featuredProjects";
@@ -18,7 +20,7 @@ function ProjectCard({ project, index, lead = false }: { project: Project; index
 
   return (
     <article className={`editorial-project ${lead ? "editorial-project-lead" : ""}`}>
-      <Link href={`/portfolio/${project.slug}`} className="editorial-project-link">
+      <Link href={publicHref(`/portfolio/${project.slug}`, locale === 'en' && !hasEnglishProject(project) ? 'es' : locale)} className="editorial-project-link">
         <div className="editorial-project-image">
           {project.image ? (
             <Image

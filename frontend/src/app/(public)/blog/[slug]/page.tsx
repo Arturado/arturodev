@@ -5,42 +5,12 @@ import { getCategories } from "@/data/categories";
 import { getCommentsByPost } from "@/data/comments";
 import { getConfig } from "@/data/config";
 import PostDetail from "@/components/sections/PostDetail";
+import { postMetadata } from '@/lib/publicPageMetadata';
 
 type Props = { params: Promise<{ slug: string }> };
 
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post || !post.published) {
-    return { title: "Post no encontrado" };
-  }
-  const description = post.excerpt || stripHtml(post.content).slice(0, 160);
-  const ogImages = post.imageUrl
-    ? [{ url: post.imageUrl, width: 1200, height: 630 }]
-    : [{ url: "/og-image.png", width: 1200, height: 630 }];
-  return {
-    title: post.title,
-    description,
-    alternates: { canonical: `/blog/${slug}` },
-    openGraph: {
-      url: `/blog/${slug}`,
-      title: post.title,
-      description,
-      type: "article",
-      publishedTime: post.createdAt,
-      images: ogImages,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description,
-      images: post.imageUrl ? [post.imageUrl] : ["/og-image.png"],
-    },
-  };
+  return postMetadata((await params).slug, 'es');
 }
 
 export default async function PostPage({ params }: Props) {

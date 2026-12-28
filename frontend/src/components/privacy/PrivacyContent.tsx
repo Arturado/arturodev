@@ -1,19 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { privacyContent, type PrivacyLocale } from './content';
 import styles from './privacy.module.css';
 
 export default function PrivacyContent({ locale }: { locale: PrivacyLocale }) {
-  const { setLocale } = useLanguage();
   const content = privacyContent[locale];
-  useEffect(() => {
-    let active = true;
-    queueMicrotask(() => { if (active) setLocale(locale); });
-    document.documentElement.lang = locale;
-    return () => { active = false; document.documentElement.lang = 'es'; };
-  }, [locale, setLocale]);
 
   return <div className={`page-light ${styles.page}`}>
     <article className={styles.article} aria-labelledby="privacy-title" lang={locale}>

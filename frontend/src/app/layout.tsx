@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, Inter, JetBrains_Mono, DM_Sans, Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "@/contexts/LanguageContext";
-import AnalyticsConsent from "@/components/providers/AnalyticsConsent";
+import HtmlShell from '@/components/providers/HtmlShell';
 
 const sora = Sora({
   subsets: ["latin"],
@@ -80,15 +79,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html suppressHydrationWarning
-      lang="es"
-      className={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable}`}
-    >
-      <head><script dangerouslySetInnerHTML={{ __html: `try { if (location.pathname.startsWith('/admin')) { var choice = localStorage.getItem('admin_theme'); document.documentElement.dataset.adminTheme = choice === 'light' || choice === 'dark' ? choice : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } } catch (_) { document.documentElement.dataset.adminTheme = 'light'; }` }} /></head>
-      <body>
-        <LanguageProvider>{children}<AnalyticsConsent /></LanguageProvider>
-      </body>
-    </html>
-  );
+  return <HtmlShell fontClasses={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable}`}>{children}</HtmlShell>;
 }

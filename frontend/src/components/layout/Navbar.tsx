@@ -7,9 +7,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { publicIdentity, type SiteConfig } from '@/data/config';
 import { visiblePublicLinks, type PublicAvailability } from './publicNavigation';
+import { publicHref, publicPath } from '@/lib/publicRoutes';
 
-export default function Navbar({ config, available }: { config: SiteConfig; available: PublicAvailability }) {
-  const { t, locale, setLocale } = useLanguage();
+export default function Navbar({ config, available, translatedPosts, translatedProjects }: { config: SiteConfig; available: PublicAvailability; translatedPosts: string[]; translatedProjects: string[] }) {
+  const { t, locale } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
@@ -26,10 +27,16 @@ export default function Navbar({ config, available }: { config: SiteConfig; avai
 
   const toggleLocale = () => {
     const nextLocale = locale === "es" ? "en" : "es";
-    setLocale(nextLocale);
-    if (pathname === "/curriculum" || pathname === "/privacidad") {
-      router.replace(nextLocale === "en" ? `${pathname}?lang=en` : pathname, { scroll: false });
-    }
+    const url = new URL(window.location.href);
+    const postSlug = pathname.match(/^\/blog\/([^/]+)$/)?.[1];
+    const projectSlug = pathname.match(/^\/portfolio\/([^/]+)$/)?.[1];
+    const targetPath = nextLocale === 'en' && postSlug && !translatedPosts.includes(postSlug) ? '/blog'
+      : nextLocale === 'en' && projectSlug && !translatedProjects.includes(projectSlug) ? '/#work'
+        : pathname;
+    url.pathname = publicPath(targetPath.split('#')[0], nextLocale);
+    if (targetPath.includes('#')) url.hash = targetPath.split('#')[1];
+    url.searchParams.delete('lang');
+    router.push(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
   };
 
   return (
@@ -40,7 +47,7 @@ export default function Navbar({ config, available }: { config: SiteConfig; avai
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
       >
-        <Link href="/" className="nav-mono" onClick={() => setMenuOpen(false)}>
+        <Link href={publicHref('/', locale)} className="nav-mono" onClick={() => setMenuOpen(false)}>
           <span className="dot" />
           <span className="av">{identity.name}</span>
           <span className="role">/ {identity.title}</span>
@@ -48,7 +55,7 @@ export default function Navbar({ config, available }: { config: SiteConfig; avai
 
         <nav className="nav-links">
           {links.map((link) => (
-            <Link key={link.key} href={link.href} className="nav-link">
+            <Link key={link.key} href={publicHref(link.href, locale)} className="nav-link">
               {t(link.key)}
             </Link>
           ))}
@@ -62,7 +69,7 @@ export default function Navbar({ config, available }: { config: SiteConfig; avai
           >
             {locale === "es" ? "EN" : "ES"}
           </button>
-          <Link href="/#contacto" className="nav-cta">
+          <Link href={publicHref('/#contacto', locale)} className="nav-cta">
             {t("nav.cta")} <span className="arrow">→</span>
           </Link>
           <button
@@ -113,7 +120,7 @@ export default function Navbar({ config, available }: { config: SiteConfig; avai
                   transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
                 >
                   <Link
-                    href={link.href}
+                    href={publicHref(link.href, locale)}
                     onClick={() => setMenuOpen(false)}
                     className="flex items-baseline gap-4 py-3"
                     style={{

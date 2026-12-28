@@ -68,7 +68,7 @@ test("initial CMS import preserves the approved bilingual CV", async () => {
   assert.equal(seed.pdfEn, '/Arturo-Vasquez-CV-R2-EN.pdf');
 });
 
-test("curriculum query selects Spanish by default and English explicitly", () => {
+test("legacy curriculum query parsing remains compatible", () => {
   assert.equal(curriculumLocaleFromQuery(undefined), "es");
   assert.equal(curriculumLocaleFromQuery("es"), "es");
   assert.equal(curriculumLocaleFromQuery("en"), "en");
@@ -81,8 +81,9 @@ test("curriculum metadata has localized descriptions and distinct canonical URLs
   assert.match(es.description, /más de 10 años/);
   assert.match(en.description, /over 10 years/);
   assert.equal(es.alternates.canonical, "/curriculum");
-  assert.equal(en.alternates.canonical, "/curriculum?lang=en");
-  assert.equal(es.alternates.languages["en-US"], "/curriculum?lang=en");
+  assert.equal(en.alternates.canonical, "/en/curriculum");
+  assert.equal(es.alternates.languages["en-US"], "/en/curriculum");
+  assert.match(en.title.absolute, /Resume/);
   assert.equal(en.openGraph.description, en.description);
   assert.equal(en.twitter.description, en.description);
   assert.notEqual(es.description, en.description);
