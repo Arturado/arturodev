@@ -21,6 +21,8 @@ const DEFAULTS: Record<string, string> = {
   services_editorial_v1: '',
   collaboration_editorial_v1: '',
   featured_projects_v1: '',
+  appearance_palette: 'editorial',
+  appearance_typography: 'current',
   footer_link_1_label_es: '',
   footer_link_1_label_en: '',
   footer_link_1_href: '',
