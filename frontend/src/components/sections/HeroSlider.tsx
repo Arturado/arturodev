@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import type { HeroSlide } from '@/data/heroSlides';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { publicHref } from '@/lib/publicRoutes';
 import { publishedHeroSlides, heroText, shouldRotateHero, safeHeroHref } from './hero-state';
 import { useHeroEntrance } from './editorialMotion';
 
@@ -65,8 +66,8 @@ export default function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           <h1>{pick(slide.title, slide.titleEn)}</h1>
           <p className="hero-description">{pick(slide.description, slide.descriptionEn)}</p>
           <div className="hero-actions">
-            {cta && <a className="editorial-button editorial-button-primary" href={cta} target={slide.linkTarget === 'external' ? '_blank' : undefined} rel={slide.linkTarget === 'external' ? 'noopener noreferrer' : undefined}>{pick(slide.ctaText, slide.ctaTextEn)} <span aria-hidden="true">↗</span></a>}
-            {secondary && slide.secondaryCtaText && <a className="editorial-button editorial-button-secondary" href={secondary} target={slide.secondaryLinkTarget === 'external' ? '_blank' : undefined} rel={slide.secondaryLinkTarget === 'external' ? 'noopener noreferrer' : undefined}>{pick(slide.secondaryCtaText, slide.secondaryCtaTextEn)} <span aria-hidden="true">↗</span></a>}
+            {cta && <a className="editorial-button editorial-button-primary" href={publicHref(cta, locale)} target={slide.linkTarget === 'external' ? '_blank' : undefined} rel={slide.linkTarget === 'external' ? 'noopener noreferrer' : undefined}>{pick(slide.ctaText, slide.ctaTextEn)} <span aria-hidden="true">↗</span></a>}
+            {secondary && slide.secondaryCtaText && <a className="editorial-button editorial-button-secondary" href={publicHref(secondary, locale)} target={slide.secondaryLinkTarget === 'external' ? '_blank' : undefined} rel={slide.secondaryLinkTarget === 'external' ? 'noopener noreferrer' : undefined}>{pick(slide.secondaryCtaText, slide.secondaryCtaTextEn)} <span aria-hidden="true">↗</span></a>}
           </div>
         </div>
         {active.length > 1 && <div className="editorial-slide-controls" role="group" aria-label={locale === 'es' ? 'Controles del hero' : 'Hero controls'}>

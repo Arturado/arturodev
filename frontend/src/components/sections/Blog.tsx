@@ -8,6 +8,8 @@ import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 import { selectHomePosts } from "./selectHomePosts";
+import { publicHref } from '@/lib/publicRoutes';
+import { hasEnglishPost } from '@/lib/publicSeo';
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
@@ -93,7 +95,7 @@ export default function Blog({
                     },
                   }}
                 >
-                  <Link href={`/blog/${post.slug}`} className="flex h-full flex-col">
+                  <Link href={publicHref(`/blog/${post.slug}`, locale === 'en' && !hasEnglishPost(post) ? 'es' : locale)} className="flex h-full flex-col">
                     {post.imageUrl ? (
                       <div className="post-cover relative overflow-hidden">
                         <Image
@@ -130,7 +132,7 @@ export default function Blog({
 
         <div className="mt-10 flex justify-center">
           <Link
-            href="/blog"
+            href={publicHref('/blog', locale)}
             className="transition-colors hover:text-[var(--primary-color)]"
             style={{
               fontFamily: "var(--font-mono)",

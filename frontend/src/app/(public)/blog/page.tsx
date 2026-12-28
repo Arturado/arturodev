@@ -4,19 +4,9 @@ import { getPosts } from "@/data/posts";
 import { getCategories } from "@/data/categories";
 import { getConfig } from "@/data/config";
 import BlogListing from "@/components/sections/BlogListing";
+import { blogMetadata } from '@/lib/publicPageMetadata';
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Notas sobre desarrollo web, WordPress, e-commerce y automatización.",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    title: "Blog | Arturo Vasquez",
-    description: "Notas sobre desarrollo web, WordPress, e-commerce y automatización.",
-    url: "/blog",
-    locale: "es_CL",
-    images: ["/og-image.png"],
-  },
-};
+export const metadata: Metadata = blogMetadata('es');
 
 export default async function BlogPage() {
   const [posts, categories, config] = await Promise.all([

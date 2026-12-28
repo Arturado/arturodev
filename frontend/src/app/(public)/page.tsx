@@ -13,13 +13,9 @@ import { getPosts } from "@/data/posts";
 import { getConfig } from "@/data/config";
 import { getAbout } from "@/data/about";
 import { readServices, readCollaboration } from '@/data/editorialContent';
+import { homeMetadata } from '@/lib/publicPageMetadata';
 
-export const metadata: Metadata = {
-  title: { absolute: "Arturo Vásquez — Senior Full-Stack Developer" },
-  description:
-    "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web, con foco en e-commerce, integraciones y software a medida.",
-  alternates: { canonical: "/" },
-};
+export const metadata: Metadata = homeMetadata('es');
 
 export default async function HomePage() {
   const [projects, posts, config, about, slides] = await Promise.all([

@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { localeFromPath } from "@/lib/publicRoutes";
 import es from "@/messages/es.json";
 import en from "@/messages/en.json";
 
@@ -9,7 +11,6 @@ type Messages = typeof es;
 
 interface LanguageContextValue {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
   t: (key: keyof Messages) => string;
 }
 
@@ -17,33 +18,19 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const messages: Record<Locale, Messages> = { es, en: en as Messages };
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("es");
-
-  useEffect(() => {
-    let active = true;
-    queueMicrotask(() => {
-      if (!active) return;
-      const saved = localStorage.getItem("locale") as Locale | null;
-      if (saved === "es" || saved === "en") setLocaleState(saved);
-    });
-    return () => { active = false; };
-  }, []);
+export function LanguageProvider({ children, initialLocale = 'es' }: { children: React.ReactNode; initialLocale?: Locale }) {
+  const pathname = usePathname();
+  const locale = pathname ? localeFromPath(pathname) : initialLocale;
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  const setLocale = (l: Locale) => {
-    setLocaleState(l);
-    localStorage.setItem("locale", l);
-  };
-
   const t = (key: keyof Messages): string =>
     (messages[locale][key] as string) ?? (key as string);
 
   return (
-    <LanguageContext.Provider value={{ locale, setLocale, t }}>
+    <LanguageContext.Provider value={{ locale, t }}>
       {children}
     </LanguageContext.Provider>
   );

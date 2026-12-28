@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-import { useLanguage } from "@/contexts/LanguageContext";
 import { type CurriculumLocale } from "./content";
 import type { CurriculumDocument } from '@/data/curriculum';
 import { trackEvent } from "@/lib/analytics";
@@ -11,22 +9,10 @@ function SectionHeading({ children, id }: { children: React.ReactNode; id: strin
 }
 
 export default function CurriculumContent({ locale, document }: { locale: CurriculumLocale; document: CurriculumDocument }) {
-  const { setLocale } = useLanguage();
   const content = document[locale];
   const { contact } = document;
   const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, '')}`;
   const emailHref = `mailto:${contact.email}`;
-
-  useEffect(() => {
-    let active = true;
-    // Run after the provider restores its saved preference; this URL takes precedence here.
-    queueMicrotask(() => { if (active) setLocale(locale); });
-    globalThis.document.documentElement.lang = locale;
-    return () => {
-      active = false;
-      globalThis.document.documentElement.lang = "es";
-    };
-  }, [locale, setLocale]);
 
   return (
     <div className="page-light cv-r2" lang={locale}>

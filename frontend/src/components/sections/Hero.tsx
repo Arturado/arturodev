@@ -3,9 +3,10 @@
 import { useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useHeroEntrance } from "./editorialMotion";
+import { publicHref } from '@/lib/publicRoutes';
 
 export default function Hero() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const copyRef = useRef<HTMLDivElement>(null);
   useHeroEntrance(copyRef, "editorial");
 
@@ -20,7 +21,7 @@ export default function Hero() {
             <a className="editorial-button editorial-button-primary" href="#contacto">
               {t("hero.cta.client")} <span aria-hidden="true">↗</span>
             </a>
-            <a className="editorial-button editorial-button-secondary" href="/curriculum">
+            <a className="editorial-button editorial-button-secondary" href={publicHref('/curriculum', locale)}>
               {t("hero.cta.recruiter")} <span aria-hidden="true">↗</span>
             </a>
           </div>

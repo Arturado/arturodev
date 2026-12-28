@@ -8,6 +8,8 @@ import { getPosts } from "@/data/posts";
 import { getProjects } from "@/data/projects";
 import { orderedVisible, readServices, readCollaboration } from '@/data/editorialContent';
 import { readPalette, readTypography } from '@/data/appearance';
+import { hasEnglishPost, hasEnglishProject } from '@/lib/publicSeo';
+import { ContactFlowProvider } from '@/components/contact-r4/ContactFlowProvider';
 
 export default async function PublicLayout({
   children,
@@ -21,13 +23,15 @@ export default async function PublicLayout({
 
   return (
     <ReducedMotionProvider>
+      <ContactFlowProvider>
       <RecaptchaProvider>
         <div className="public-site" data-palette={readPalette(config.appearance_palette)} data-typography={readTypography(config.appearance_typography)}>
-          <Navbar config={config} available={available} />
+          <Navbar config={config} available={available} translatedPosts={posts.filter(post => post.published && hasEnglishPost(post)).map(post => post.slug)} translatedProjects={projects.filter(project => project.published && hasEnglishProject(project)).map(project => project.slug)} />
           <main>{children}</main>
           <Footer config={config} available={available} />
         </div>
       </RecaptchaProvider>
+      </ContactFlowProvider>
     </ReducedMotionProvider>
   );
 }

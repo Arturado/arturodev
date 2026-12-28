@@ -8,6 +8,7 @@ import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 import { trackEvent } from "@/lib/analytics";
+import { publicHref } from '@/lib/publicRoutes';
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -44,7 +45,7 @@ export default function BlogSidebar({
     if (onCategoryClick) {
       onCategoryClick(slug);
     } else {
-      router.push(slug ? `/blog?category=${slug}` : "/blog");
+      router.push(publicHref(slug ? `/blog?category=${encodeURIComponent(slug)}` : '/blog', locale));
     }
   };
 
