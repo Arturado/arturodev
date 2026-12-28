@@ -5,3 +5,78 @@
 .consent{display:grid;gap:8px}.consent label{display:flex;align-items:start;gap:10px}.consent a{color:#315c50;text-decoration:underline;text-underline-offset:3px;width:fit-content;margin-left:24px}.consent a:focus-visible{outline:2px solid #315c50;outline-offset:3px}
 .acceptance{display:grid;justify-items:start;gap:clamp(14px,2vw,22px);max-width:680px;padding:clamp(20px,4vw,40px);border:1px solid #d4d8d2;background:#eef3f0;overflow-wrap:anywhere}.acceptance h3{margin:0!important}.acceptance p{margin:0;line-height:1.6;color:#35413b}.acceptance .primaryButton{display:inline-flex;align-items:center;justify-content:center;text-align:center;max-width:100%;min-height:48px;text-decoration:none}.acceptance .reset{margin:0}.acceptanceNote{font-size:14px}@media(max-width:620px){.acceptance{width:100%;padding:22px 18px}.acceptance .primaryButton{width:100%}}
 .budgetNote{color:#4b514d;font-size:14px;line-height:1.55;margin:0}.ranges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;padding:0}.ranges legend{font-weight:700;color:#315c50;margin:10px 0}@media(max-width:620px){.ranges{grid-template-columns:1fr}}
+
+/* B01 — contact presentation. All colors follow the public appearance preset. */
+.shell {
+  --contact-bg: var(--site-bg, #f7f6f2);
+  --contact-surface: var(--site-surface, #fff);
+  --contact-soft: var(--site-image-bg, #efeee9);
+  --contact-text: var(--site-text, #191919);
+  --contact-muted: var(--site-muted, #4b514d);
+  --contact-copy: var(--site-copy, #303934);
+  --contact-line: var(--site-line, #e7e5df);
+  --contact-strong-line: var(--site-line-strong, #b9bdb5);
+  --contact-accent: var(--site-accent, #315c50);
+  --contact-accent-hover: var(--site-accent-hover, #21483d);
+  --contact-on-accent: var(--site-on-accent, #fff);
+  padding: clamp(72px, 9vw, 136px) clamp(20px, 4vw, 56px);
+  background: var(--contact-bg);
+  color: var(--contact-text);
+  font-family: var(--font-body, Arial, sans-serif);
+}
+.top { max-width: 1120px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--contact-strong-line); color: var(--contact-accent); font: 600 12px/1.5 var(--font-mono, monospace); letter-spacing: .1em; text-transform: uppercase; }
+.topActions > button { font: 600 12px/1.4 var(--font-mono, monospace); letter-spacing: .02em; text-transform: none; }
+.card { max-width: 1120px; min-width: 0; padding: clamp(24px, 5vw, 72px); border-color: var(--contact-line); background: var(--contact-surface); box-shadow: 0 16px 48px color-mix(in srgb, var(--contact-text) 5%, transparent); }
+.kicker { margin-bottom: 18px; color: var(--contact-accent); font: 600 11px/1.5 var(--font-mono, monospace); letter-spacing: .13em; }
+.card > h2 { max-width: 18ch; font: 600 clamp(38px, 5.2vw, 72px)/1.07 var(--font-public-hero, var(--font-hero), Arial, sans-serif); letter-spacing: -.05em; text-wrap: balance; }
+.lead { margin: 20px 0 0; color: var(--contact-copy); font-size: clamp(16px, 1.6vw, 19px); line-height: 1.65; }
+.compact > h2 { font-size: clamp(30px, 3.8vw, 48px); }
+.progress { display: grid; grid-template-columns: auto minmax(100px, 1fr); align-items: center; gap: 18px; max-width: 640px; margin: 32px 0 36px; color: var(--contact-accent); font: 600 12px/1.5 var(--font-mono, monospace); letter-spacing: .03em; }
+.progress progress { height: 6px; border-radius: 0; background: var(--contact-soft); accent-color: var(--contact-accent); }
+.progress progress::-webkit-progress-bar { background: var(--contact-soft); }
+.progress progress::-webkit-progress-value { background: var(--contact-accent); }
+.progress progress::-moz-progress-bar { background: var(--contact-accent); }
+.card .stepPanel { min-width: 0; padding: clamp(24px, 3vw, 40px); border: 1px solid var(--contact-line); background: var(--contact-bg); animation: contact-enter .28s ease-out both; }
+.stepPanel h3 { max-width: 24ch; margin: 0 0 12px; font: 600 clamp(27px, 3.5vw, 44px)/1.15 var(--font-public-heading, var(--font-editorial-body), Arial, sans-serif); letter-spacing: -.035em; text-wrap: balance; }
+.stepPanel > p { margin-bottom: 22px; color: var(--contact-muted); line-height: 1.6; }
+.stepPanel > p.notice { padding: 14px 18px; border-left: 3px solid var(--contact-accent); background: var(--contact-surface); color: var(--contact-copy); }
+.options, .categoryGrid, .ranges { gap: 12px; min-width: 0; }
+.option { min-width: 0; min-height: 64px; padding: 16px 18px; border-color: var(--contact-strong-line); background: var(--contact-surface); color: var(--contact-text); font-size: 15px; font-weight: 500; transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+.option:hover, .option:focus-within, .option:focus-visible { border-color: var(--contact-accent); }
+.option input { flex: none; width: 17px; height: 17px; accent-color: var(--contact-accent); }
+.selected { border-color: var(--contact-accent); background: color-mix(in srgb, var(--contact-accent) 7%, var(--contact-surface)); box-shadow: inset 3px 0 var(--contact-accent); }
+.categoryGrid .option { justify-content: space-between; font-size: clamp(16px, 1.6vw, 19px); font-weight: 600; }
+.categoryGrid .option::after { content: '↗'; flex: none; color: var(--contact-accent); font-size: 20px; font-weight: 400; }
+.controls { gap: 12px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--contact-line); }
+.primaryButton, .activeButton, .softButton { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 11px 18px; border-color: var(--contact-accent); font-size: 14px; line-height: 1.4; text-align: center; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+.primaryButton, .activeButton { background: var(--contact-accent); color: var(--contact-on-accent); }
+.primaryButton:hover, .activeButton:hover { background: var(--contact-accent-hover); border-color: var(--contact-accent-hover); }
+.softButton { background: transparent; color: var(--contact-accent); }
+.softButton:hover { background: color-mix(in srgb, var(--contact-accent) 8%, var(--contact-surface)); }
+.optionRow { gap: 10px; }
+.budgetNote, .notice { color: var(--contact-muted); }
+.ranges legend { color: var(--contact-accent); font: 600 12px/1.5 var(--font-mono, monospace); letter-spacing: .06em; }
+.fieldGrid { gap: 18px; }
+.fieldGrid label { min-width: 0; color: var(--contact-copy); }
+.fieldGrid input, .textarea { min-width: 0; border-color: var(--contact-strong-line); background: var(--contact-surface); color: var(--contact-text); }
+.fieldGrid input:focus, .textarea:focus { border-color: var(--contact-accent); }
+.fieldGrid [aria-invalid='true'], .textarea[aria-invalid='true'] { border-color: #9b2020; }
+.summary > div { padding: 17px 0; border-color: var(--contact-line); }
+.summary dd { color: var(--contact-copy); }
+.summary button, .consent a, .reset { color: var(--contact-accent); }
+.consent input { accent-color: var(--contact-accent); }
+.acceptance { border-color: var(--contact-strong-line); background: var(--contact-surface); }
+.acceptance p { color: var(--contact-copy); }
+.dialog { width: min(640px, calc(100vw - 32px)); border-color: var(--contact-strong-line); background: var(--contact-bg); color: var(--contact-text); box-shadow: 0 24px 70px color-mix(in srgb, var(--contact-text) 24%, transparent); font-family: var(--font-body, Arial, sans-serif); font-size: 16px; font-weight: 400; line-height: 1.6; letter-spacing: normal; text-transform: none; }
+.dialogInner h2 { font: 600 clamp(28px, 4vw, 40px)/1.15 var(--font-public-heading, var(--font-editorial-body), Arial, sans-serif); }
+.dialogInner > p { color: var(--contact-muted); }
+.shell :is(button, a, input, textarea):focus-visible, .dialog :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--contact-accent); outline-offset: 3px; }
+@keyframes contact-enter { from { opacity: .8; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+  .shell { padding-inline: 16px; }
+  .card { padding: 22px 18px; }
+  .card .stepPanel { padding: 22px 18px; }
+  .options, .categoryGrid, .ranges, .fieldGrid { grid-template-columns: 1fr; }
+  .progress { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .card .stepPanel { animation: none; } .shell *, .dialog * { transition: none !important; } }
