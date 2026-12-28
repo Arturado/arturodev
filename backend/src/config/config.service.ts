@@ -23,6 +23,7 @@ const DEFAULTS: Record<string, string> = {
   featured_projects_v1: '',
   appearance_palette: 'editorial',
   appearance_typography: 'current',
+  analytics_v1: '{"version":1,"enabled":true,"gtmId":"GTM-MWH2HPZ6"}',
   footer_link_1_label_es: '',
   footer_link_1_label_en: '',
   footer_link_1_href: '',

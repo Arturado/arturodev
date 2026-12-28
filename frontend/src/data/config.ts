@@ -22,6 +22,7 @@ export type SiteConfig = {
   featured_projects_v1?: string;
   appearance_palette?: string;
   appearance_typography?: string;
+  analytics_v1?: string;
   footer_link_1_label_es?: string; footer_link_1_label_en?: string; footer_link_1_href?: string;
   footer_link_2_label_es?: string; footer_link_2_label_en?: string; footer_link_2_href?: string;
   footer_link_3_label_es?: string; footer_link_3_label_en?: string; footer_link_3_href?: string;

@@ -4,6 +4,7 @@ export type AnalyticsChoice = 'granted' | 'denied';
 export type ContactKind = 'project' | 'call';
 export type ProfileKind = 'linkedin' | 'github' | 'x';
 export type ServiceKind = 'online_store' | 'integration_automation' | 'custom_software' | 'audit_modernization' | 'other_need';
+export type OutboundKind = 'project_live' | 'project_repository' | 'footer_link' | 'cv_website';
 
 export type AnalyticsEvent =
   | { event: 'contact_start'; contact_type: ContactKind }
@@ -11,7 +12,10 @@ export type AnalyticsEvent =
   | { event: 'generate_lead'; contact_type: ContactKind }
   | { event: 'whatsapp_click'; contact_type: ContactKind }
   | { event: 'cv_download'; language: 'es' | 'en' }
-  | { event: 'external_profile_click'; profile: ProfileKind };
+  | { event: 'external_profile_click'; profile: ProfileKind }
+  | { event: 'project_view'; project_id: string }
+  | { event: 'cv_view'; language: 'es' | 'en' }
+  | { event: 'outbound_click'; destination: OutboundKind };
 
 const services: readonly string[] = ['online_store', 'integration_automation', 'custom_software', 'audit_modernization', 'other_need'];
 
@@ -31,6 +35,8 @@ export function getAnalyticsChoice(): AnalyticsChoice | null {
 
 export function trackEvent(event: AnalyticsEvent): void {
   if (getAnalyticsChoice() !== 'granted') return;
+  if (/^\/admin(?:\/|$)/.test(window.location?.pathname ?? '')) return;
+  if (typeof document !== 'undefined' && document.querySelector('.public-site')?.getAttribute('data-analytics-enabled') !== 'true') return;
   let safeEvent: AnalyticsEvent;
   switch (event.event) {
     case 'contact_start':
@@ -44,8 +50,17 @@ export function trackEvent(event: AnalyticsEvent): void {
       safeEvent = { event: event.event, service: event.service };
       break;
     case 'cv_download':
+    case 'cv_view':
       if (event.language !== 'es' && event.language !== 'en') return;
       safeEvent = { event: event.event, language: event.language };
+      break;
+    case 'project_view':
+      if (!/^[a-zA-Z0-9-]{1,64}$/.test(event.project_id)) return;
+      safeEvent = { event: event.event, project_id: event.project_id };
+      break;
+    case 'outbound_click':
+      if (!['project_live', 'project_repository', 'footer_link', 'cv_website'].includes(event.destination)) return;
+      safeEvent = { event: event.event, destination: event.destination };
       break;
     case 'external_profile_click':
       if (event.profile !== 'linkedin' && event.profile !== 'github' && event.profile !== 'x') return;

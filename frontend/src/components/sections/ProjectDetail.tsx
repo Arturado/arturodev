@@ -6,12 +6,22 @@ import type { Project } from "@/data/projects";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 import { publicHref } from '@/lib/publicRoutes';
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { trackEvent } from '@/lib/analytics';
 
 export default function ProjectDetail({ project }: { project: Project }) {
   const { locale, t } = useLanguage();
   const name = pick(project.name, project.nameEn, locale);
   const description = pick(project.description, project.descriptionEn, locale);
   const longDescription = pick(project.longDescription, project.longDescriptionEn, locale);
+  const pathname = usePathname();
+  const lastViewedPath = useRef<string | null>(null);
+  useEffect(() => {
+    if (lastViewedPath.current === pathname) return;
+    lastViewedPath.current = pathname;
+    trackEvent({ event: 'project_view', project_id: project.id });
+  }, [pathname, project.id]);
 
   return (
     <article className="container pb-24 pt-36">
@@ -137,6 +147,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
+                    onClick={() => trackEvent({ event: 'outbound_click', destination: 'project_live' })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-full px-5 py-2.5 text-sm font-medium"
@@ -148,6 +159,7 @@ export default function ProjectDetail({ project }: { project: Project }) {
                 {project.repoUrl && (
                   <a
                     href={project.repoUrl}
+                    onClick={() => trackEvent({ event: 'outbound_click', destination: 'project_repository' })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-full border px-5 py-2.5 text-sm font-medium"
