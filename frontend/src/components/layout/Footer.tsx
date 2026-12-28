@@ -62,7 +62,7 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
         </nav>
 
         {extraLinks.length > 0 && <nav className="footer-col footer-extra" aria-label={locale === 'en' ? 'Additional links' : 'Enlaces adicionales'}>
-          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={publicHref(link.href, locale)}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
+          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={publicHref(link.href, locale)}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'outbound_click', destination: 'footer_link' })}>{link.label}</a>)}
         </nav>}
 
         <div className="footer-col footer-socials">

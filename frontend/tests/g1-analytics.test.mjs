@@ -32,12 +32,43 @@ test('dataLayer receives only approved fields and controlled values', () => {
     trackEvent({ event: 'service_select', service: 'custom_software', name: 'Private' });
     trackEvent({ event: 'external_profile_click', profile: 'linkedin' });
     trackEvent({ event: 'service_select', service: 'free text' });
+    trackEvent({ event: 'project_view', project_id: 'known-project-1', email: 'private@example.com' });
+    trackEvent({ event: 'project_view', project_id: 'private@example.com' });
+    trackEvent({ event: 'cv_view', language: 'en', name: 'Private' });
+    trackEvent({ event: 'outbound_click', destination: 'project_live', href: 'https://example.com?email=private@example.com' });
+    trackEvent({ event: 'outbound_click', destination: 'unapproved' });
     assert.deepEqual(window.dataLayer, [
       { event: 'generate_lead', contact_type: 'call' },
       { event: 'service_select', service: 'custom_software' },
       { event: 'external_profile_click', profile: 'linkedin' },
+      { event: 'project_view', project_id: 'known-project-1' },
+      { event: 'cv_view', language: 'en' },
+      { event: 'outbound_click', destination: 'project_live' },
     ]);
     assert.equal(isServiceKind('online_store'), true);
     assert.equal(isServiceKind('a visitor answer'), false);
   } finally { delete globalThis.window; }
+});
+
+test('events stop when analytics is disabled or outside the public site', () => {
+  globalThis.window = { localStorage: { getItem: () => 'granted' }, dataLayer: [] };
+  globalThis.document = { querySelector: () => ({ getAttribute: () => 'false' }) };
+  try {
+    trackEvent({ event: 'cv_view', language: 'es' });
+    document.querySelector = () => null;
+    trackEvent({ event: 'cv_view', language: 'es' });
+    assert.deepEqual(window.dataLayer, []);
+  } finally { delete globalThis.window; delete globalThis.document; }
+});
+
+test('events stop as soon as a client navigation enters admin', () => {
+  globalThis.window = { localStorage: { getItem: () => 'granted' }, location: { pathname: '/admin/dashboard' }, dataLayer: [] };
+  globalThis.document = { querySelector: () => ({ getAttribute: () => 'true' }) };
+  try {
+    trackEvent({ event: 'cv_view', language: 'es' });
+    assert.deepEqual(window.dataLayer, []);
+    window.location.pathname = '/en/curriculum';
+    trackEvent({ event: 'cv_view', language: 'en' });
+    assert.deepEqual(window.dataLayer, [{ event: 'cv_view', language: 'en' }]);
+  } finally { delete globalThis.window; delete globalThis.document; }
 });

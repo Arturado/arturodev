@@ -6,6 +6,7 @@ import api from "@/lib/api";
 import { encodeFooterLinks, readFooterLinks, validateFooterLinks, type FooterLink } from '@/data/footerLinks';
 import { readPalette, readTypography } from '@/data/appearance';
 import AppearancePreview from '@/components/admin/AppearancePreview';
+import { encodeAnalyticsConfig, readAnalyticsConfig, type AnalyticsConfig } from '@/data/analyticsConfig';
 
 type Config = {
   site_name: string;
@@ -59,11 +60,13 @@ export default function AdminSettings() {
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsConfig>(readAnalyticsConfig());
 
   useEffect(() => {
     api.get("/config").then(res => {
       setConfig(current => Object.fromEntries(Object.keys(current).map(key => [key, key === 'appearance_palette' ? readPalette(res.data[key]) : key === 'appearance_typography' ? readTypography(res.data[key]) : typeof res.data[key] === 'string' ? res.data[key] : current[key as keyof Config]])) as Config);
       setFooterLinks(readFooterLinks(res.data));
+      setAnalytics(readAnalyticsConfig(res.data.analytics_v1));
       setLoading(false);
     }).catch(() => { setLoadError(true); setLoading(false); });
   }, []);
@@ -73,10 +76,11 @@ export default function AdminSettings() {
     setSaved(false);
     const invalid = validateFooterLinks(footerLinks);
     if (invalid) { setSaveError(invalid); return; }
+    if (!/^GTM-[A-Z0-9]{6,12}$/.test(analytics.gtmId)) { setSaveError('Introduce un ID GTM válido, por ejemplo GTM-ABC1234.'); return; }
     setSaving(true);
     setSaveError('');
     try {
-      await api.put("/config", { ...config, footer_links_v1: encodeFooterLinks(footerLinks) });
+      await api.put("/config", { ...config, footer_links_v1: encodeFooterLinks(footerLinks), analytics_v1: encodeAnalyticsConfig(analytics) });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {
@@ -223,6 +227,14 @@ export default function AdminSettings() {
             </div>)}
             <button type="button" disabled={footerLinks.length >= 8} onClick={() => setFooterLinks(current => [...current, { labelEs: '', labelEn: '', href: '' }])} className="px-3 py-2 border rounded disabled:opacity-40">+ Agregar enlace</button>
           </div>
+
+          <section className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
+            <h2 className="text-white font-semibold mb-3">Analítica</h2>
+            <p className="text-gray-400 text-sm mb-5">GTM se carga solo en páginas públicas después de aceptar la analítica.</p>
+            <label className="flex items-center gap-3 text-gray-200 mb-5"><input type="checkbox" checked={analytics.enabled} onChange={event => setAnalytics(current => ({ ...current, enabled: event.target.checked }))} className="w-4 h-4 accent-violet-500" />Activar Google Tag Manager</label>
+            <label className="admin-field"><span>ID de GTM</span><input type="text" value={analytics.gtmId} maxLength={16} pattern="GTM-[A-Z0-9]{6,12}" required aria-describedby="analytics-id-help" onChange={event => setAnalytics(current => ({ ...current, gtmId: event.target.value.trim().toUpperCase() }))} /></label>
+            <p id="analytics-id-help" className="text-gray-400 text-sm mt-2">Formato GTM- seguido de 6 a 12 letras mayúsculas o números.</p>
+          </section>
 
           <button
             type="submit"

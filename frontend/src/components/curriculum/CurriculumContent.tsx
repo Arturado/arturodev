@@ -3,12 +3,21 @@
 import { type CurriculumLocale } from "./content";
 import type { CurriculumDocument } from '@/data/curriculum';
 import { trackEvent } from "@/lib/analytics";
+import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
 function SectionHeading({ children, id }: { children: React.ReactNode; id: string }) {
   return <h2 id={id} className="cv-r2-section-heading">{children}</h2>;
 }
 
 export default function CurriculumContent({ locale, document }: { locale: CurriculumLocale; document: CurriculumDocument }) {
+  const pathname = usePathname();
+  const lastViewedPath = useRef<string | null>(null);
+  useEffect(() => {
+    if (lastViewedPath.current === pathname) return;
+    lastViewedPath.current = pathname;
+    trackEvent({ event: 'cv_view', language: locale });
+  }, [pathname, locale]);
   const content = document[locale];
   const { contact } = document;
   const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, '')}`;
@@ -27,7 +36,7 @@ export default function CurriculumContent({ locale, document }: { locale: Curric
             {contact.phone && <a href={phoneHref}>{contact.phone}</a>}
             {contact.email && <a href={emailHref}>{contact.email}</a>}
             {contact.github && contact.githubHref && <a href={contact.githubHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'external_profile_click', profile: 'github' })}>{contact.github}</a>}
-            {contact.website && contact.websiteHref && <a href={contact.websiteHref} target="_blank" rel="noopener noreferrer">{contact.website}</a>}
+            {contact.website && contact.websiteHref && <a href={contact.websiteHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'outbound_click', destination: 'cv_website' })}>{contact.website}</a>}
             {contact.linkedin && contact.linkedinHref && <a href={contact.linkedinHref} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent({ event: 'external_profile_click', profile: 'linkedin' })}>{contact.linkedin}</a>}
           </address>
           <div className="cv-r2-downloads">

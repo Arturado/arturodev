@@ -37,6 +37,37 @@ describe('Settings contract (local HTTP)', () => {
   };
   const previousSecret = process.env.JWT_SECRET;
 
+  it('provides a compatible analytics default and protects independent updates', async () => {
+    const http = () => request(app.getHttpServer());
+    const initial = await http().get('/config').expect(200);
+    expect(
+      JSON.parse((initial.body as Record<string, string>).analytics_v1),
+    ).toEqual({
+      version: 1,
+      enabled: true,
+      gtmId: 'GTM-MWH2HPZ6',
+    });
+    const analytics_v1 = JSON.stringify({
+      version: 1,
+      enabled: false,
+      gtmId: 'GTM-ABC1234',
+    });
+    await http().put('/config').send({ analytics_v1 }).expect(401);
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ analytics_v1 })
+      .expect(200);
+    const updated = await http().get('/config').expect(200);
+    expect((updated.body as Record<string, string>).analytics_v1).toBe(
+      analytics_v1,
+    );
+    expect((updated.body as Record<string, string>).site_name).toBe(
+      'Nombre legacy',
+    );
+  });
+
   beforeAll(async () => {
     process.env.JWT_SECRET = 'local-settings-test-only';
     const module = await Test.createTestingModule({

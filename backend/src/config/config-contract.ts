@@ -121,18 +121,39 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
     if (
       typeof value !== 'string' ||
       value.length >
-        (key === 'featured_projects_v1'
-          ? 512
-          : key === 'footer_links_v1'
-            ? 6000
-            : key === 'services_editorial_v1' ||
-                key === 'collaboration_editorial_v1'
-              ? 16000
-              : 2048)
+        (key === 'analytics_v1'
+          ? 128
+          : key === 'featured_projects_v1'
+            ? 512
+            : key === 'footer_links_v1'
+              ? 6000
+              : key === 'services_editorial_v1' ||
+                  key === 'collaboration_editorial_v1'
+                ? 16000
+                : 2048)
     )
       throw new BadRequestException(`Valor inválido: ${key}`);
     const textLimit = textLimits[key];
-    if (key === 'appearance_palette') {
+    if (key === 'analytics_v1') {
+      let document: unknown;
+      try {
+        document = JSON.parse(value);
+      } catch {
+        throw new BadRequestException('Analítica inválida');
+      }
+      if (!document || typeof document !== 'object' || Array.isArray(document))
+        throw new BadRequestException('Analítica inválida');
+      const fields = document as Record<string, unknown>;
+      if (
+        Object.keys(fields).sort().join(',') !== 'enabled,gtmId,version' ||
+        fields.version !== 1 ||
+        typeof fields.enabled !== 'boolean' ||
+        typeof fields.gtmId !== 'string' ||
+        !/^GTM-[A-Z0-9]{6,12}$/.test(fields.gtmId)
+      ) {
+        throw new BadRequestException('Analítica inválida');
+      }
+    } else if (key === 'appearance_palette') {
       if (!['editorial', 'neutral', 'warm'].includes(value))
         throw new BadRequestException('Paleta inválida');
     } else if (key === 'appearance_typography') {
