@@ -167,4 +167,34 @@ describe('Settings contract (local HTTP)', () => {
     expect(config.collaboration_editorial_v1).toBe(collaboration);
     expect(config.footer_copyright).toBe('Nuevo texto');
   });
+
+  it('persists featured project IDs without changing other Config documents', async () => {
+    const http = () => request(app.getHttpServer());
+    const featured = JSON.stringify({
+      version: 1,
+      ids: ['project-one', 'project-two'],
+    });
+    await http()
+      .put('/config')
+      .send({ featured_projects_v1: featured })
+      .expect(401);
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ featured_projects_v1: featured })
+      .expect(200);
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({ footer_copyright: 'Footer actualizado' })
+      .expect(200);
+    const config = (await http().get('/config').expect(200)).body as Record<
+      string,
+      string
+    >;
+    expect(config.featured_projects_v1).toBe(featured);
+    expect(config.services_editorial_v1).toBeTruthy();
+    expect(config.collaboration_editorial_v1).toBeTruthy();
+  });
 });
