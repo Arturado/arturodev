@@ -20,6 +20,7 @@ const DEFAULTS: Record<string, string> = {
   footer_links_v1: '',
   services_editorial_v1: '',
   collaboration_editorial_v1: '',
+  featured_projects_v1: '',
   footer_link_1_label_es: '',
   footer_link_1_label_en: '',
   footer_link_1_href: '',

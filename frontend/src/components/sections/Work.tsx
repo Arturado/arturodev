@@ -7,16 +7,9 @@ import type { Project } from "@/data/projects";
 import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
-import { selectFeaturedProjects } from "./selectFeaturedProjects";
+import { FALLBACK_FEATURED_SLUGS, selectConfiguredFeaturedProjects, selectFeaturedProjects } from "./selectFeaturedProjects";
+import { readFeaturedProjectIds } from "@/data/featuredProjects";
 import { useEditorialReveal } from "./editorialMotion";
-
-const featuredSlugs = [
-  "skitotal",
-  "joyeria-bizarro-mexico",
-  "enex-chile",
-  "upa-chile",
-  "unoexpress-panama",
-];
 
 function ProjectCard({ project, index, lead = false }: { project: Project; index: number; lead?: boolean }) {
   const { t, locale } = useLanguage();
@@ -74,7 +67,10 @@ export default function Work({ projects, config }: { projects: Project[]; config
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const { selection, remaining } = selectFeaturedProjects(projects, featuredSlugs);
+  const configuredIds = readFeaturedProjectIds(config?.featured_projects_v1);
+  const { selection, remaining } = configuredIds === null
+    ? selectFeaturedProjects(projects, FALLBACK_FEATURED_SLUGS)
+    : selectConfiguredFeaturedProjects(projects, configuredIds);
   useEffect(() => {
     if (interacting || pausedByUser || reducedMotion || selection.length < 2) return;
     const timer = window.setInterval(() => setActive((current) => (current + 1) % selection.length), 6000);
@@ -94,9 +90,9 @@ export default function Work({ projects, config }: { projects: Project[]; config
           <p className="section-lede">{t("work.lede")}</p>
         </div>
 
-        {selection.length === 0 ? (
+        {selection.length === 0 && remaining.length === 0 ? (
           <p>{t("work.empty")}</p>
-        ) : (
+        ) : selection.length > 0 ? (
           <div
             className="editorial-featured-carousel"
             role="region"
@@ -121,9 +117,9 @@ export default function Work({ projects, config }: { projects: Project[]; config
               </div>
             </div>
           </div>
-        )}
+        ) : null}
 
-        {selection.length > 0 && (
+        {(selection.length > 0 || remaining.length > 0) && (
           <details className="editorial-all-projects">
             <summary>
               <span className="when-closed">{t("work.viewall")}</span>
