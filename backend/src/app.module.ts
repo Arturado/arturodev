@@ -14,14 +14,17 @@ import { AboutModule } from './about/about.module';
 import { CategoriesModule } from './categories/categories.module';
 import { CommentsModule } from './comments/comments.module';
 import { CurriculumModule } from './curriculum/curriculum.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
   imports: [
     NestConfigModule.forRoot({ isGlobal: true }),
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 100,
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
     PrismaModule,
     AuthModule,
     ProjectsModule,
@@ -34,6 +37,7 @@ import { CurriculumModule } from './curriculum/curriculum.module';
     CategoriesModule,
     CommentsModule,
     CurriculumModule,
+    DashboardModule,
   ],
   providers: [
     {
