@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { validateEditorialDocument } from './editorial-contract';
+import { validateFeaturedProjectsJson } from './featured-projects-contract';
 
 const textLimits: Record<string, number> = {
   site_name: 120,
@@ -120,16 +121,20 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
     if (
       typeof value !== 'string' ||
       value.length >
-        (key === 'footer_links_v1'
-          ? 6000
-          : key === 'services_editorial_v1' ||
-              key === 'collaboration_editorial_v1'
-            ? 16000
-            : 2048)
+        (key === 'featured_projects_v1'
+          ? 512
+          : key === 'footer_links_v1'
+            ? 6000
+            : key === 'services_editorial_v1' ||
+                key === 'collaboration_editorial_v1'
+              ? 16000
+              : 2048)
     )
       throw new BadRequestException(`Valor inválido: ${key}`);
     const textLimit = textLimits[key];
-    if (
+    if (key === 'featured_projects_v1') {
+      if (value) validateFeaturedProjectsJson(value);
+    } else if (
       key === 'services_editorial_v1' ||
       key === 'collaboration_editorial_v1'
     ) {

@@ -5,6 +5,7 @@ import ProtectedRoute from "@/components/admin/ProtectedRoute";
 import ImageUpload from "@/components/admin/ImageUpload";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import SortableProject from "@/components/admin/SortableProject";
+import FeaturedProjectsEditor from "@/components/admin/FeaturedProjectsEditor";
 import api from "@/lib/api";
 import {
   DndContext,
@@ -39,7 +40,9 @@ type Project = {
   published: boolean;
 };
 
-const empty: Omit<Project, "id"> = {
+type ProjectForm = Omit<Project, "id" | "techs"> & { techs: string[] | string };
+
+const empty: ProjectForm = {
   slug: "", name: "", nameEn: "", description: "", descriptionEn: "",
   longDescription: "", longDescriptionEn: "",
   techs: [], image: "", liveUrl: "", repoUrl: "",
@@ -48,7 +51,9 @@ const empty: Omit<Project, "id"> = {
 
 export default function AdminProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [form, setForm] = useState<Omit<Project, "id">>(empty);
+  const [projectsLoaded, setProjectsLoaded] = useState(false);
+  const [projectsError, setProjectsError] = useState(false);
+  const [form, setForm] = useState<ProjectForm>(empty);
   const [editing, setEditing] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -60,23 +65,22 @@ export default function AdminProjects() {
   );
 
   const fetchProjects = async () => {
-    const res = await api.get("/projects/admin/all");
-    setProjects(res.data);
+    try {
+      const res = await api.get("/projects/admin/all");
+      setProjects(res.data);
+      setProjectsLoaded(true);
+      setProjectsError(false);
+    } catch {
+      setProjectsError(true);
+    }
   };
 
-  useEffect(() => { fetchProjects(); }, []);
-
   useEffect(() => {
-    if (editing || !form.name) return;
-    const auto = form.name
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/[^a-z0-9\s-]/g, "")
-      .trim()
-      .replace(/\s+/g, "-");
-    setForm(prev => ({ ...prev, slug: auto }));
-  }, [form.name, editing]);
+    api.get("/projects/admin/all").then((res) => {
+      setProjects(res.data);
+      setProjectsLoaded(true);
+    }).catch(() => setProjectsError(true));
+  }, []);
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
@@ -105,7 +109,7 @@ export default function AdminProjects() {
       const data = {
         ...form,
         techs: typeof form.techs === "string"
-          ? (form.techs as string).split(",").map(t => t.trim())
+          ? form.techs.split(",").map(t => t.trim())
           : form.techs,
       };
       if (editing) {
@@ -159,18 +163,18 @@ export default function AdminProjects() {
 
         {showForm && (
           <form onSubmit={handleSubmit} className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6 mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[
+            {([
               { key: "name", label: "Nombre", placeholder: "Mi proyecto" },
               { key: "slug", label: "Slug", placeholder: "mi-proyecto" },
               { key: "year", label: "Año", placeholder: "2024" },
               { key: "liveUrl", label: "URL en vivo", placeholder: "https://..." },
               { key: "repoUrl", label: "Repositorio", placeholder: "https://github.com/..." },
-            ].map(({ key, label, placeholder }) => (
+            ] as const).map(({ key, label, placeholder }) => (
               <div key={key}>
                 <label className="text-gray-600 text-xs font-mono mb-1 block">{label}</label>
                 <input
-                  value={(form as any)[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  value={form[key]}
+                  onChange={(e) => setForm(current => ({ ...current, [key]: e.target.value, ...((key === "name" && !editing) ? { slug: e.target.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-") } : {}) }))}
                   placeholder={placeholder}
                   className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors"
                 />
@@ -184,7 +188,7 @@ export default function AdminProjects() {
               <label className="text-gray-600 text-xs font-mono mb-1 block">Tecnologías (separadas por coma)</label>
               <input
                 value={Array.isArray(form.techs) ? form.techs.join(", ") : form.techs}
-                onChange={(e) => setForm({ ...form, techs: e.target.value as any })}
+                onChange={(e) => setForm({ ...form, techs: e.target.value })}
                 placeholder="React, Next.js, PostgreSQL"
                 className="w-full bg-gray-800/50 border border-gray-700 focus:border-violet-500 text-gray-300 placeholder-gray-700 rounded-xl px-4 py-2.5 text-sm outline-none transition-colors"
               />
@@ -245,6 +249,8 @@ export default function AdminProjects() {
             </div>
           </form>
         )}
+
+        <FeaturedProjectsEditor projects={projects} projectsLoaded={projectsLoaded} projectsError={projectsError} />
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={projects.map(p => p.id)} strategy={verticalListSortingStrategy}>

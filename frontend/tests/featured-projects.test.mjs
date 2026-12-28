@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { selectFeaturedProjects } from "../src/components/sections/selectFeaturedProjects.ts";
+import { selectConfiguredFeaturedProjects, selectFeaturedProjects } from "../src/components/sections/selectFeaturedProjects.ts";
+import { encodeFeaturedProjectIds, readFeaturedProjectIds } from "../src/data/featuredProjects.ts";
 
 const projects = [
   { id: "other-a", slug: "other-a", published: true },
@@ -44,4 +45,21 @@ test("keeps SkiTotal first and all five preferred projects in priority order", (
   ]);
   assert.deepEqual(selection.map((project) => project.id), ["ski", "bizzarro", "enex", "upa", "uno"]);
   assert.deepEqual(remaining.map((project) => project.id), ["other"]);
+});
+
+test("configured IDs control order and exclude drafts while keeping the catalog", () => {
+  const { selection, remaining } = selectConfiguredFeaturedProjects(projects, ["bizzarro", "draft", "ski"]);
+  assert.deepEqual(selection.map(project => project.id), ["bizzarro", "ski"]);
+  assert.deepEqual(remaining.map(project => project.id), ["other-a", "other-b", "other-c", "other-d"]);
+  assert.deepEqual(selectConfiguredFeaturedProjects(projects, []).selection, []);
+});
+
+test("versioned config distinguishes fallback, empty selection and invalid documents", () => {
+  assert.equal(readFeaturedProjectIds(undefined), null);
+  assert.equal(readFeaturedProjectIds(""), null);
+  assert.deepEqual(readFeaturedProjectIds(encodeFeaturedProjectIds([])), []);
+  assert.deepEqual(readFeaturedProjectIds(encodeFeaturedProjectIds(["ski", "bizzarro"])), ["ski", "bizzarro"]);
+  assert.equal(readFeaturedProjectIds('{bad'), null);
+  assert.equal(readFeaturedProjectIds(JSON.stringify({ version: 2, ids: ["ski"] })), null);
+  assert.throws(() => encodeFeaturedProjectIds(["ski", "ski"]));
 });
