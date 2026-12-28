@@ -39,6 +39,23 @@ describe('config update contract', () => {
       footer_links_v1: '',
     });
   });
+  it('accepts only the closed appearance presets', () => {
+    for (const appearance_palette of ['editorial', 'neutral', 'warm']) {
+      for (const appearance_typography of ['current', 'alternative']) {
+        expect(
+          validateConfigUpdate({ appearance_palette, appearance_typography }),
+        ).toEqual({ appearance_palette, appearance_typography });
+      }
+    }
+    for (const value of ['#315C50', 'custom', '', '<style>'])
+      expect(() =>
+        validateConfigUpdate({ appearance_palette: value }),
+      ).toThrow();
+    for (const value of ['serif', '', '<style>'])
+      expect(() =>
+        validateConfigUpdate({ appearance_typography: value }),
+      ).toThrow();
+  });
   it.each([
     { version: 2, links: [] },
     {

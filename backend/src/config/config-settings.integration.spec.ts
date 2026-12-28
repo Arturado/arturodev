@@ -197,4 +197,33 @@ describe('Settings contract (local HTTP)', () => {
     expect(config.services_editorial_v1).toBeTruthy();
     expect(config.collaboration_editorial_v1).toBeTruthy();
   });
+
+  it('persists appearance presets without overwriting editorial documents', async () => {
+    const http = () => request(app.getHttpServer());
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    const before = (await http().get('/config').expect(200)).body as Record<
+      string,
+      string
+    >;
+    await http()
+      .put('/config')
+      .send({ appearance_palette: 'warm' })
+      .expect(401);
+    await http()
+      .put('/config')
+      .set('Authorization', auth)
+      .send({
+        appearance_palette: 'warm',
+        appearance_typography: 'alternative',
+      })
+      .expect(200);
+    const config = (await http().get('/config').expect(200)).body as Record<
+      string,
+      string
+    >;
+    expect(config.appearance_palette).toBe('warm');
+    expect(config.appearance_typography).toBe('alternative');
+    expect(config.services_editorial_v1).toBe(before.services_editorial_v1);
+    expect(config.featured_projects_v1).toBe(before.featured_projects_v1);
+  });
 });

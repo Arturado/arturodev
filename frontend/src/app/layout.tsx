@@ -6,13 +6,13 @@ import AnalyticsConsent from "@/components/providers/AnalyticsConsent";
 
 const sora = Sora({
   subsets: ["latin"],
-  weight: ["400", "700", "800"],
-  variable: "--font-display",
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-sora",
 });
 const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-body",
+  variable: "--font-inter",
 });
 const mono = JetBrains_Mono({
   subsets: ["latin"],
