@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import ProtectedRoute from "@/components/admin/ProtectedRoute";
 import api from "@/lib/api";
 import { encodeFooterLinks, readFooterLinks, validateFooterLinks, type FooterLink } from '@/data/footerLinks';
+import { readPalette, readTypography } from '@/data/appearance';
+import AppearancePreview from '@/components/admin/AppearancePreview';
 
 type Config = {
   site_name: string;
@@ -16,6 +18,8 @@ type Config = {
   social_linkedin: string;
   social_twitter: string;
   primary_color: string;
+  appearance_palette: string;
+  appearance_typography: string;
   show_blog: string;
   show_experience: string;
   show_portfolio: string;
@@ -38,6 +42,8 @@ export default function AdminSettings() {
     social_linkedin: "",
     social_twitter: "",
     primary_color: "#7c3aed",
+    appearance_palette: "editorial",
+    appearance_typography: "current",
     show_blog: "true",
     show_experience: "true",
     show_portfolio: "true",
@@ -56,7 +62,7 @@ export default function AdminSettings() {
 
   useEffect(() => {
     api.get("/config").then(res => {
-      setConfig(current => Object.fromEntries(Object.keys(current).map(key => [key, typeof res.data[key] === 'string' ? res.data[key] : current[key as keyof Config]])) as Config);
+      setConfig(current => Object.fromEntries(Object.keys(current).map(key => [key, key === 'appearance_palette' ? readPalette(res.data[key]) : key === 'appearance_typography' ? readTypography(res.data[key]) : typeof res.data[key] === 'string' ? res.data[key] : current[key as keyof Config]])) as Config);
       setFooterLinks(readFooterLinks(res.data));
       setLoading(false);
     }).catch(() => { setLoadError(true); setLoading(false); });
@@ -189,6 +195,15 @@ export default function AdminSettings() {
               ))}
             </div>
           </div>
+
+          <section className="admin-card admin-appearance" aria-labelledby="appearance-heading">
+            <div><h2 id="appearance-heading">Apariencia</h2><p>Elige una combinación cerrada. La vista previa no cambia el sitio público hasta guardar.</p></div>
+            <div className="admin-form-grid">
+              <label className="admin-field"><span>Paleta</span><select value={config.appearance_palette} onChange={event => setConfig(current => ({ ...current, appearance_palette: event.target.value }))}><option value="editorial">Editorial actual</option><option value="neutral">Neutro</option><option value="warm">Cálido</option></select></label>
+              <label className="admin-field"><span>Tipografía</span><select value={config.appearance_typography} onChange={event => setConfig(current => ({ ...current, appearance_typography: event.target.value }))}><option value="current">Actual</option><option value="alternative">Alternativa editorial</option></select></label>
+            </div>
+            <AppearancePreview palette={readPalette(config.appearance_palette)} typography={readTypography(config.appearance_typography)} />
+          </section>
 
           <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
             <h2 className="text-white font-semibold mb-6 pb-3 border-b border-gray-800">Footer</h2>

@@ -132,7 +132,13 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
     )
       throw new BadRequestException(`Valor inválido: ${key}`);
     const textLimit = textLimits[key];
-    if (key === 'featured_projects_v1') {
+    if (key === 'appearance_palette') {
+      if (!['editorial', 'neutral', 'warm'].includes(value))
+        throw new BadRequestException('Paleta inválida');
+    } else if (key === 'appearance_typography') {
+      if (!['current', 'alternative'].includes(value))
+        throw new BadRequestException('Tipografía inválida');
+    } else if (key === 'featured_projects_v1') {
       if (value) validateFeaturedProjectsJson(value);
     } else if (
       key === 'services_editorial_v1' ||
