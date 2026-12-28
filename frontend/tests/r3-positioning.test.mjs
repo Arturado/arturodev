@@ -34,7 +34,7 @@ test("R3 home keeps project, recruiter and client routes and section order", () 
   assert.ok(order.every((part, index) => page.indexOf(part) > (index ? page.indexOf(order[index - 1]) : -1)));
   const hero = source("components/sections/Hero.tsx");
   assert.match(hero, /href="#contacto"/);
-  assert.match(hero, /href="\/curriculum"/);
+  assert.match(hero, /href=\{publicHref\('\/curriculum', locale\)\}/);
   assert.match(hero, /href="#work"/);
   const services = source("components/sections/Services.tsx");
   assert.match(services, /id="servicios"/);

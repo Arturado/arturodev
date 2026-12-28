@@ -22,20 +22,35 @@ test('robots advertises the canonical sitemap', () => {
 test('sitemap uses www and includes only published content', async () => {
   const sitemap = loadRoute('../src/app/sitemap.ts', {
     '@/data/posts': { getPosts: async () => [
-      { slug: 'public-post', published: true, updatedAt: '2026-12-01' },
+      { slug: 'public-post', published: true, titleEn: 'Public post', contentEn: 'Content', updatedAt: '2026-12-01' },
+      { slug: 'spanish-post', published: true, updatedAt: '2026-12-01' },
       { slug: 'draft-post', published: false, updatedAt: '2026-12-01' },
     ] },
     '@/data/projects': { getProjects: async () => [
-      { slug: 'public-project', published: true, updatedAt: '2026-12-02' },
+      { slug: 'public-project', published: true, nameEn: 'Project', descriptionEn: 'Description', longDescriptionEn: 'Details', updatedAt: '2026-12-02' },
       { slug: 'draft-project', published: false, updatedAt: '2026-12-02' },
     ] },
+    '@/lib/publicSeo': {
+      absolutePublicUrl: path => `https://www.arturodev.info${path === '/' ? '' : path}`,
+      hasEnglishPost: post => Boolean(post.titleEn && post.contentEn),
+      hasEnglishProject: project => Boolean(project.nameEn && project.descriptionEn && project.longDescriptionEn),
+    },
+    '@/lib/publicRoutes': { publicPath: (path, locale) => locale === 'en' ? `/en${path === '/' ? '' : path}` : path },
   });
   const urls = (await sitemap()).map(item => item.url);
   assert.deepEqual(urls, [
     'https://www.arturodev.info',
+    'https://www.arturodev.info/en',
     'https://www.arturodev.info/blog',
+    'https://www.arturodev.info/en/blog',
     'https://www.arturodev.info/curriculum',
+    'https://www.arturodev.info/en/curriculum',
+    'https://www.arturodev.info/privacidad',
+    'https://www.arturodev.info/en/privacidad',
     'https://www.arturodev.info/blog/public-post',
+    'https://www.arturodev.info/en/blog/public-post',
+    'https://www.arturodev.info/blog/spanish-post',
     'https://www.arturodev.info/portfolio/public-project',
+    'https://www.arturodev.info/en/portfolio/public-project',
   ]);
 });

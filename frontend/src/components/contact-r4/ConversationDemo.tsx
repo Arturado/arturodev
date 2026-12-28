@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { budgetRanges, categories, initialState, progressState, questionById, reduceFlow, summary, urgentQuestion, validateAll, welcome, type Answer, type ContactAnswer, type Locale, type Question } from './flow';
+import { publicPath } from '@/lib/publicRoutes';
+import { budgetRanges, categories, progressState, questionById, summary, urgentQuestion, validateAll, welcome, type Answer, type ContactAnswer, type Locale, type Question } from './flow';
+import { useContactFlow } from './ContactFlowProvider';
 import { callRequest, projectRequest, requestIdentity, whatsappUrl, type CallFields } from './request';
 import styles from './conversation.module.css';
 import Acceptance from './Acceptance';
@@ -45,12 +48,12 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<'idle'|'submitting'|'accepted'|'error'>('idle');
   const requestRef = useRef<{ id: string; content: string } | null>(null);
-  const inFlight = useRef(false);
+  const inFlightRef = useRef(false);
   const [errorCode, setErrorCode] = useState<number | null>(null);
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (inFlight.current || status === 'accepted' || !consent) return;
-    inFlight.current = true;
+    if (inFlightRef.current || status === 'accepted' || !consent) return;
+    inFlightRef.current = true;
     setStatus('submitting'); setErrorCode(null);
     try {
       if (!executeRecaptcha) throw new Error('recaptcha unavailable');
@@ -60,7 +63,7 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
       const response = await fetch('/api/contact/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(callRequest(fields, locale, requestRef.current.id, token)) });
       if (!(await recordAcceptedLead(response, 'call'))) { setErrorCode(response.status); throw new Error('rejected'); }
       setStatus('accepted');
-    } catch { setStatus('error'); } finally { inFlight.current = false; }
+    } catch { setStatus('error'); } finally { inFlightRef.current = false; }
   };
   const wa = status === 'accepted' ? whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, locale) : null;
   const labels: { key: keyof CallFields; label: string; type: string; min: number; max: number; required: boolean }[] = [
@@ -93,7 +96,7 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
 
 const consentLabel = (locale: Locale) => locale === 'es' ? 'Acepto que Arturo Vásquez use mis datos y esta solicitud solo para responderme y coordinar una conversación. No me suscribo a comunicaciones comerciales.' : 'I agree that Arturo Vásquez may use my details and this request only to respond and coordinate a conversation. I am not subscribing to marketing messages.';
 function ConsentField({ locale, checked, disabled, required, invalid, onChange }: { locale: Locale; checked: boolean; disabled: boolean; required?: boolean; invalid?: boolean; onChange: (value: boolean) => void }) {
-  return <div className={styles.consent}><label><input type="checkbox" required={required} checked={checked} disabled={disabled} aria-invalid={invalid} aria-describedby={invalid ? 'contact-step-error' : undefined} onChange={event => onChange(event.target.checked)} />{consentLabel(locale)}</label><Link href={locale === 'en' ? '/privacidad?lang=en' : '/privacidad'} target="_blank" rel="noopener noreferrer" lang={locale}>{locale === 'es' ? 'Leer la política de privacidad' : 'Read the privacy policy'}</Link></div>;
+  return <div className={styles.consent}><label><input type="checkbox" required={required} checked={checked} disabled={disabled} aria-invalid={invalid} aria-describedby={invalid ? 'contact-step-error' : undefined} onChange={event => onChange(event.target.checked)} />{consentLabel(locale)}</label><Link href={locale === 'en' ? '/en/privacidad' : '/privacidad'} target="_blank" rel="noopener noreferrer" lang={locale}>{locale === 'es' ? 'Leer la política de privacidad' : 'Read the privacy policy'}</Link></div>;
 }
 
 const submitLabel = (locale: Locale) => locale === 'es' ? 'Enviar solicitud' : 'Send request';
@@ -102,12 +105,17 @@ const retryLabel = (locale: Locale) => locale === 'es' ? 'Reintentar' : 'Retry';
 const requestError = (locale: Locale, status: number | null) => status === 409 ? (locale === 'es' ? 'La solicitud cambió. Revisa tus datos antes de volver a enviar.' : 'The request changed. Review your details before sending again.') : (locale === 'es' ? 'No pudimos confirmar la solicitud. Puedes reintentar con tus respuestas guardadas.' : 'We could not confirm the request. You can retry with your answers saved.');
 
 export default function ConversationDemo() {
-  const { locale, setLocale } = useLanguage(); const t = ui[locale];
+  const { locale } = useLanguage(); const t = ui[locale];
+  const router = useRouter();
+  const toggleLocale = () => {
+    const url = new URL(window.location.href);
+    url.pathname = publicPath(url.pathname, locale === 'es' ? 'en' : 'es');
+    url.searchParams.delete('lang');
+    url.hash = 'contacto';
+    router.push(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  };
   const { executeRecaptcha } = useGoogleReCaptcha();
-  const [state, dispatch] = useReducer(reduceFlow, initialState);
-  const requestRef = useRef<{ id: string; content: string } | null>(null);
-  const inFlight = useRef(false);
-  const [errorCode, setErrorCode] = useState<number | null>(null);
+  const { state, dispatch, requestRef, inFlightRef, errorCode, setErrorCode } = useContactFlow();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const previousStepRef = useRef(state.stepId);
   const progress = progressState(state);
@@ -127,11 +135,11 @@ export default function ConversationDemo() {
   } as Record<string,string>)[state.errors[0]] ?? t[state.errors[0] as keyof typeof t] ?? t.required : null;
   const change = (value: Answer) => state.stepId === 'urgent_choice' ? dispatch({ type: 'chooseUrgency', mode: value as 'fast' | 'full' }) : dispatch({ type: 'setAnswer', id: state.stepId, value });
   const submitProject = async () => {
-    if (inFlight.current || state.status === 'accepted') return;
+    if (inFlightRef.current || state.status === 'accepted') return;
     const validation = validateAll(state);
     dispatch({ type: 'submit' });
     if (Object.keys(validation).length) return;
-    inFlight.current = true;
+    inFlightRef.current = true;
     setErrorCode(null);
     try {
       if (!executeRecaptcha) throw new Error('recaptcha unavailable');
@@ -142,10 +150,10 @@ export default function ConversationDemo() {
       const response = await fetch('/api/contact/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!(await recordAcceptedLead(response, 'project'))) { setErrorCode(response.status); throw new Error('rejected'); }
       dispatch({ type: 'accept' });
-    } catch { dispatch({ type: 'fail' }); } finally { inFlight.current = false; }
+    } catch { dispatch({ type: 'fail' }); } finally { inFlightRef.current = false; }
   };
   const wa = state.status === 'accepted' ? whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, locale) : null;
-  return <section id="contacto" className={styles.shell}><header className={styles.top}><span>{locale === 'es' ? 'Contacto' : 'Contact'}</span><div className={styles.topActions}><button type="button" className={styles.softButton} aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish'} onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}>{locale === 'es' ? 'EN' : 'ES'}</button><CallRequestDialog locale={locale} /></div></header><div className={`${styles.card} ${state.categoryId ? styles.compact : ''}`}><p className={styles.kicker}>ArturoDev / Contact</p><h2>{welcome.title[locale]}</h2>{!state.categoryId && <p className={styles.lead}>{welcome.message[locale]}</p>}{progress && <div className={styles.progress}><span>{t.progress} {progress.current} {t.of} {progress.total}</span><progress value={progress.current} max={progress.total} aria-label={`${t.progress} ${progress.current} ${t.of} ${progress.total}`} /></div>}
+  return <section id="contacto" className={styles.shell}><header className={styles.top}><span>{locale === 'es' ? 'Contacto' : 'Contact'}</span><div className={styles.topActions}><button type="button" className={styles.softButton} aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish'} onClick={toggleLocale}>{locale === 'es' ? 'EN' : 'ES'}</button><CallRequestDialog locale={locale} /></div></header><div className={`${styles.card} ${state.categoryId ? styles.compact : ''}`}><p className={styles.kicker}>ArturoDev / Contact</p><h2>{welcome.title[locale]}</h2>{!state.categoryId && <p className={styles.lead}>{welcome.message[locale]}</p>}{progress && <div className={styles.progress}><span>{t.progress} {progress.current} {t.of} {progress.total}</span><progress value={progress.current} max={progress.total} aria-label={`${t.progress} ${progress.current} ${t.of} ${progress.total}`} /></div>}
     {state.stepId === 'category' ? <section key="category" className={styles.stepPanel}><h3 ref={titleRef} tabIndex={-1}>{welcome.prompt[locale]}</h3><p>{t.intro}</p><div className={styles.categoryGrid}>{categories.map(item => <button type="button" key={item.id} className={styles.option} onClick={() => { if (isServiceKind(item.id)) { trackEvent({ event: 'contact_start', contact_type: 'project' }); trackEvent({ event: 'service_select', service: item.id }); } dispatch({ type: 'chooseCategory', id: item.id }); }}>{item.label[locale]}</button>)}</div></section>  : state.stepId === 'review' ? <section key="review" className={styles.stepPanel}>
       {state.status === 'accepted' ? <Acceptance locale={locale} whatsappHref={wa} contactType="project" onReset={() => { requestRef.current = null; dispatch({ type: 'reset' }); }} /> : <>
         <h3 ref={titleRef} tabIndex={-1}>{t.review}</h3>

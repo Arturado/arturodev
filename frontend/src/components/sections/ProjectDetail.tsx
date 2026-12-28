@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
+import { publicHref } from '@/lib/publicRoutes';
 
 export default function ProjectDetail({ project }: { project: Project }) {
   const { locale, t } = useLanguage();
@@ -25,11 +26,11 @@ export default function ProjectDetail({ project }: { project: Project }) {
           color: "var(--fg-faint)",
         }}
       >
-        <Link href="/" className="transition-colors hover:text-[var(--fg)]">
+        <Link href={publicHref('/', locale)} className="transition-colors hover:text-[var(--fg)]">
           {t("nav.home")}
         </Link>
         <span aria-hidden>/</span>
-        <Link href="/#work" className="transition-colors hover:text-[var(--fg)]">
+        <Link href={publicHref('/#work', locale)} className="transition-colors hover:text-[var(--fg)]">
           {t("nav.work")}
         </Link>
         <span aria-hidden>/</span>
@@ -162,11 +163,11 @@ export default function ProjectDetail({ project }: { project: Project }) {
       </div>
 
       <div className="mt-16 border-t pt-8" style={{ borderColor: "var(--line)" }}>
-        <Link href="/#contacto" className="mr-8 inline-flex items-center gap-2 font-medium">
+        <Link href={publicHref('/#contacto', locale)} className="mr-8 inline-flex items-center gap-2 font-medium">
           {t("nav.cta")} →
         </Link>
         <Link
-          href="/#work"
+          href={publicHref('/#work', locale)}
           className="inline-flex items-center gap-2 transition-colors hover:text-[var(--fg)]"
           style={{
             fontFamily: "var(--font-mono)",

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { privacyContent, privacyLocaleFromQuery } from '../src/components/privacy/content.ts';
 
-test('privacy page selects Spanish by default and English through ?lang=en', () => {
+test('legacy privacy query parsing remains compatible', () => {
   assert.equal(privacyLocaleFromQuery(undefined), 'es');
   assert.equal(privacyLocaleFromQuery('en'), 'en');
   assert.equal(privacyLocaleFromQuery(['en']), 'es');
@@ -19,18 +19,18 @@ test('both privacy versions disclose contact data, providers, proposed retention
   }
 });
 
-test('R4 consent links both language variants while preserving the S2 form', () => {
+test('R4 consent links both language routes while preserving the S2 form', () => {
   const r4 = readFileSync(new URL('../src/components/contact-r4/ConversationDemo.tsx', import.meta.url), 'utf8');
-  assert.match(r4, /href=\{locale === 'en' \? '\/privacidad\?lang=en' : '\/privacidad'\}/);
+  assert.match(r4, /href=\{locale === 'en' \? '\/en\/privacidad' : '\/privacidad'\}/);
   assert.match(r4, /<ConsentField locale=\{locale\}/g);
   assert.match(r4, /target="_blank"/);
-  const policy = readFileSync(new URL('../src/app/(public)/privacidad/page.tsx', import.meta.url), 'utf8');
-  assert.match(policy, /canonical: url/);
-  assert.match(policy, /'en-US': '\/privacidad\?lang=en'/);
+  assert.ok(existsSync(new URL('../src/app/(public)/en/privacidad/page.tsx', import.meta.url)));
+  const policy = readFileSync(new URL('../src/components/privacy/seo.ts', import.meta.url), 'utf8');
+  assert.match(policy, /path: '\/privacidad'/);
   const s2 = readFileSync(new URL('../src/components/sections/Contact.tsx', import.meta.url), 'utf8');
   assert.match(s2, /fetch\("\/api\/contact"/);
   const nav = readFileSync(new URL('../src/components/layout/Navbar.tsx', import.meta.url), 'utf8');
-  assert.match(nav, /pathname === "\/privacidad"/);
+  assert.match(nav, /publicPath\(targetPath\.split\('#'\)\[0\], nextLocale\)/);
   const component = readFileSync(new URL('../src/components/privacy/PrivacyContent.tsx', import.meta.url), 'utf8');
   assert.match(component, /lang=\{locale\}/);
   const css = readFileSync(new URL('../src/components/privacy/privacy.module.css', import.meta.url), 'utf8');
