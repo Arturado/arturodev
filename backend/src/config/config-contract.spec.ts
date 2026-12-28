@@ -39,6 +39,35 @@ describe('config update contract', () => {
       footer_links_v1: '',
     });
   });
+  it('accepts only a bounded versioned GTM configuration', () => {
+    for (const enabled of [true, false]) {
+      const analytics_v1 = JSON.stringify({
+        version: 1,
+        enabled,
+        gtmId: 'GTM-MWH2HPZ6',
+      });
+      expect(validateConfigUpdate({ analytics_v1 })).toEqual({ analytics_v1 });
+    }
+    for (const value of [
+      '',
+      'invalid',
+      JSON.stringify({ version: 2, enabled: true, gtmId: 'GTM-MWH2HPZ6' }),
+      JSON.stringify({ version: 1, enabled: 'true', gtmId: 'GTM-MWH2HPZ6' }),
+      JSON.stringify({ version: 1, enabled: true, gtmId: 'G-ABCD1234' }),
+      JSON.stringify({
+        version: 1,
+        enabled: true,
+        gtmId: 'GTM-MWH2HPZ6',
+        extra: 'x',
+      }),
+      JSON.stringify({
+        version: 1,
+        enabled: true,
+        gtmId: 'GTM-' + 'A'.repeat(100),
+      }),
+    ])
+      expect(() => validateConfigUpdate({ analytics_v1: value })).toThrow();
+  });
   it('accepts only the closed appearance presets', () => {
     for (const appearance_palette of ['editorial', 'neutral', 'warm']) {
       for (const appearance_typography of ['current', 'alternative']) {
