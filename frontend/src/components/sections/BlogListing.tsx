@@ -10,6 +10,8 @@ import type { SiteConfig } from "@/data/config";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { pick } from "@/utils/i18n";
 import BlogSidebar from "@/components/blog/BlogSidebar";
+import { publicHref } from '@/lib/publicRoutes';
+import { hasEnglishPost } from '@/lib/publicSeo';
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
@@ -161,7 +163,7 @@ export default function BlogListing({
                         visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
                       }}
                     >
-                      <Link href={`/blog/${post.slug}`} className="flex h-full flex-col">
+                      <Link href={publicHref(`/blog/${post.slug}`, locale === 'en' && !hasEnglishPost(post) ? 'es' : locale)} className="flex h-full flex-col">
                         {post.imageUrl ? (
                           <div className="post-cover relative overflow-hidden">
                             <Image

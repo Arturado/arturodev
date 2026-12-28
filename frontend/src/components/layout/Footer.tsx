@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { trackEvent, type ProfileKind } from "@/lib/analytics";
 import { publicLinks, visiblePublicLinks, type PublicAvailability } from './publicNavigation';
 import { readFooterLinks } from '@/data/footerLinks';
+import { publicHref } from '@/lib/publicRoutes';
 
 export default function Footer({ config, available }: { config: SiteConfig; available: PublicAvailability }) {
   const { t, locale } = useLanguage();
@@ -51,17 +52,17 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
 
         <nav className="footer-col" aria-label="Footer">
           {navLinks.map((link) => (
-            <Link key={link.key} href={link.href}>
+            <Link key={link.key} href={publicHref(link.href, locale)}>
               {t(link.key)}
             </Link>
           ))}
-          <Link href={locale === 'en' ? '/privacidad?lang=en' : '/privacidad'}>
+          <Link href={publicHref('/privacidad', locale)}>
             {locale === 'en' ? 'Privacy policy' : 'Política de privacidad'}
           </Link>
         </nav>
 
         {extraLinks.length > 0 && <nav className="footer-col footer-extra" aria-label={locale === 'en' ? 'Additional links' : 'Enlaces adicionales'}>
-          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={link.href}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
+          {extraLinks.map(link => link.href.startsWith('/') ? <Link key={link.href} href={publicHref(link.href, locale)}>{link.label}</Link> : <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
         </nav>}
 
         <div className="footer-col footer-socials">

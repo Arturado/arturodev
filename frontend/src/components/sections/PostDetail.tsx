@@ -10,6 +10,7 @@ import { pick } from "@/utils/i18n";
 import { sanitizeBlogHtml } from "@/lib/sanitize-blog-html.mjs";
 import BlogSidebar from "@/components/blog/BlogSidebar";
 import CommentSection from "@/components/blog/CommentSection";
+import { publicHref } from '@/lib/publicRoutes';
 
 export default function PostDetail({
   post,
@@ -53,11 +54,11 @@ export default function PostDetail({
               color: "var(--fg-faint)",
             }}
           >
-            <Link href="/" className="transition-colors hover:text-[var(--fg)]">
+            <Link href={publicHref('/', locale)} className="transition-colors hover:text-[var(--fg)]">
               {t("nav.home")}
             </Link>
             <span aria-hidden>/</span>
-            <Link href="/blog" className="transition-colors hover:text-[var(--fg)]">
+            <Link href={publicHref('/blog', locale)} className="transition-colors hover:text-[var(--fg)]">
               Blog
             </Link>
             <span aria-hidden>/</span>
@@ -141,7 +142,7 @@ export default function PostDetail({
 
           <div className="mt-16 border-t pt-8" style={{ borderColor: "var(--line)" }}>
             <Link
-              href="/blog"
+              href={publicHref('/blog', locale)}
               className="inline-flex items-center gap-2 transition-colors hover:text-[var(--fg)]"
               style={{
                 fontFamily: "var(--font-mono)",
