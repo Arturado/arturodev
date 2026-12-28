@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -28,9 +28,26 @@ export default function BlogListing({
 }) {
   const { t, locale } = useLanguage();
   const searchParams = useSearchParams();
-  const [activeCategory, setActiveCategory] = useState<string | null>(
-    searchParams.get("category")
-  );
+  const requestedCategory = searchParams.get("category");
+  const activeCategory = categories.some((category) => category.slug === requestedCategory)
+    ? requestedCategory
+    : null;
+
+  useEffect(() => {
+    if (requestedCategory !== null && activeCategory === null) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("category");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, [requestedCategory, activeCategory]);
+
+  const selectCategory = (slug: string | null) => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("category") === slug) return;
+    if (slug) url.searchParams.set("category", slug);
+    else url.searchParams.delete("category");
+    window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  };
 
   const filtered = useMemo(() => {
     if (!activeCategory) return posts;
@@ -69,7 +86,8 @@ export default function BlogListing({
             {categories.length > 0 && (
               <div className="mb-12 flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => setActiveCategory(null)}
+                  onClick={() => selectCategory(null)}
+                  aria-pressed={activeCategory === null}
                   className="rounded-full border px-4 py-2 transition-colors"
                   style={{
                     fontFamily: "var(--font-mono)",
@@ -87,7 +105,8 @@ export default function BlogListing({
                   return (
                     <button
                       key={cat.id}
-                      onClick={() => setActiveCategory(cat.slug)}
+                      onClick={() => selectCategory(cat.slug)}
+                      aria-pressed={active}
                       className="rounded-full border px-4 py-2 transition-colors"
                       style={{
                         fontFamily: "var(--font-mono)",
@@ -183,7 +202,7 @@ export default function BlogListing({
             posts={posts}
             config={config}
             activeCategory={activeCategory}
-            onCategoryClick={setActiveCategory}
+            onCategoryClick={selectCategory}
           />
         </div>
       </div>

@@ -99,6 +99,7 @@ export default function BlogSidebar({
             <li>
               <button
                 onClick={() => handleCategoryClick(null)}
+                aria-pressed={activeCategory === null}
                 className="w-full flex items-center justify-between py-1.5 text-sm transition-colors"
                 style={{ color: activeCategory === null ? "var(--primary-color)" : "var(--fg-mute)" }}
               >
@@ -112,6 +113,7 @@ export default function BlogSidebar({
                 <li key={cat.id}>
                   <button
                     onClick={() => handleCategoryClick(cat.slug)}
+                    aria-pressed={active}
                     className="w-full flex items-center justify-between py-1.5 text-sm transition-colors"
                     style={{ color: active ? "var(--primary-color)" : "var(--fg-mute)" }}
                   >
