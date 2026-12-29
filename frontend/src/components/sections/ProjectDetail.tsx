@@ -9,12 +9,16 @@ import { publicHref } from '@/lib/publicRoutes';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { trackEvent } from '@/lib/analytics';
+import { sanitizeProjectHtml } from '@/lib/sanitize-project-html.mjs';
+import { safeProjectLink } from '@/lib/safe-project-link';
 
 export default function ProjectDetail({ project }: { project: Project }) {
   const { locale, t } = useLanguage();
   const name = pick(project.name, project.nameEn, locale);
   const description = pick(project.description, project.descriptionEn, locale);
-  const longDescription = pick(project.longDescription, project.longDescriptionEn, locale);
+  const longDescription = sanitizeProjectHtml(pick(project.longDescription, project.longDescriptionEn, locale));
+  const liveUrl = safeProjectLink(project.liveUrl);
+  const repoUrl = safeProjectLink(project.repoUrl);
   const pathname = usePathname();
   const lastViewedPath = useRef<string | null>(null);
   useEffect(() => {
@@ -142,11 +146,11 @@ export default function ProjectDetail({ project }: { project: Project }) {
               </div>
             </div>
 
-            {(project.liveUrl || project.repoUrl) && (
+            {(liveUrl || repoUrl) && (
               <div className="flex flex-wrap gap-3">
-                {project.liveUrl && (
+                {liveUrl && (
                   <a
-                    href={project.liveUrl}
+                    href={liveUrl}
                     onClick={() => trackEvent({ event: 'outbound_click', destination: 'project_live' })}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -156,9 +160,9 @@ export default function ProjectDetail({ project }: { project: Project }) {
                     Live ↗
                   </a>
                 )}
-                {project.repoUrl && (
+                {repoUrl && (
                   <a
-                    href={project.repoUrl}
+                    href={repoUrl}
                     onClick={() => trackEvent({ event: 'outbound_click', destination: 'project_repository' })}
                     target="_blank"
                     rel="noopener noreferrer"

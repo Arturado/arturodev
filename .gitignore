@@ -6,3 +6,5 @@ dist/
 .next/
 .env.production
 secret.key
+.env*
+!.env.example
