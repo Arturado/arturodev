@@ -6,6 +6,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { Prisma } from '@prisma/client';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { sessionFingerprint } from '../auth/session-fingerprint';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProjectsController } from './projects.controller';
 import { ProjectsService } from './projects.service';
@@ -14,6 +15,15 @@ const published = { id: 'p1', slug: 'publicado', published: true };
 const draft = { id: 'p2', slug: 'borrador', published: false };
 const projects = [published, draft];
 const prisma = {
+  user: {
+    findUnique: jest.fn(() =>
+      Promise.resolve({
+        id: 'admin',
+        email: 'admin@example.invalid',
+        password: 'fixture-hash',
+      }),
+    ),
+  },
   project: {
     findMany: jest.fn(({ where }: Prisma.ProjectFindManyArgs) =>
       projects.filter(
@@ -65,7 +75,8 @@ describe('Projects content security (HTTP)', () => {
   });
 
   const http = () => request(app.getHttpServer());
-  const auth = () => `Bearer ${jwt.sign({ sub: 'admin' })}`;
+  const auth = () =>
+    `Bearer ${jwt.sign({ sub: 'admin', sv: sessionFingerprint('fixture-hash') })}`;
 
   it('lists only published projects, even with a draft query parameter', () =>
     http().get('/projects?published=false').expect(200, [published]));

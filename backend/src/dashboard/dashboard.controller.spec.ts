@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { sessionFingerprint } from '../auth/session-fingerprint';
 import { PrismaService } from '../prisma/prisma.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
@@ -16,6 +17,15 @@ let projects: Published[] = [];
 let contacts: Contact[] = [];
 
 const prisma = {
+  user: {
+    findUnique: jest.fn(() =>
+      Promise.resolve({
+        id: 'admin',
+        email: 'admin@example.invalid',
+        password: 'fixture-hash',
+      }),
+    ),
+  },
   post: {
     count: jest.fn(({ where }: { where: { published: boolean } }) =>
       Promise.resolve(
@@ -80,7 +90,8 @@ describe('Dashboard statistics (HTTP)', () => {
   });
 
   const url = '/admin/dashboard/stats';
-  const auth = () => `Bearer ${jwt.sign({ sub: 'admin' })}`;
+  const auth = () =>
+    `Bearer ${jwt.sign({ sub: 'admin', sv: sessionFingerprint('fixture-hash') })}`;
 
   it('rejects anonymous and invalid credentials without querying records', async () => {
     await request(app.getHttpServer()).get(url).expect(401);

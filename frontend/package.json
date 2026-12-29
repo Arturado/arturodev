@@ -48,5 +48,8 @@
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss-selector-parser": "6.1.6"
   }
 }

@@ -6,6 +6,7 @@ import { Prisma } from '@prisma/client';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { sessionFingerprint } from '../auth/session-fingerprint';
 import { AllExceptionsFilter } from '../common/all-exceptions.filter';
 import { PrismaService } from '../prisma/prisma.service';
 import { CommentsController } from './comments.controller';
@@ -39,6 +40,15 @@ const validCaptcha = {
   score: 0.8,
 };
 const prisma = {
+  user: {
+    findUnique: jest.fn(() =>
+      Promise.resolve({
+        id: 'admin',
+        email: 'admin@example.invalid',
+        password: 'fixture-hash',
+      }),
+    ),
+  },
   comment: {
     create: jest.fn(({ data }: Prisma.CommentCreateArgs) => {
       const connect = data.post?.connect;
@@ -118,7 +128,8 @@ describe('Public comments and administrative permissions (HTTP)', () => {
 
   const http = () => request(app.getHttpServer());
   const create = (body: object) => http().post('/comments').send(body);
-  const auth = () => `Bearer ${jwt.sign({ sub: 'admin' })}`;
+  const auth = () =>
+    `Bearer ${jwt.sign({ sub: 'admin', sv: sessionFingerprint('fixture-hash') })}`;
   const publicSelect = {
     id: true,
     postId: true,

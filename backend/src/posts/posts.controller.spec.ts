@@ -6,6 +6,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { Prisma } from '@prisma/client';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { sessionFingerprint } from '../auth/session-fingerprint';
 import { PrismaService } from '../prisma/prisma.service';
 import { PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
@@ -31,6 +32,15 @@ const payload = {
   readTime: '1 min',
 };
 const prisma = {
+  user: {
+    findUnique: jest.fn(() =>
+      Promise.resolve({
+        id: 'admin',
+        email: 'admin@example.invalid',
+        password: 'fixture-hash',
+      }),
+    ),
+  },
   post: {
     findMany: jest.fn(({ where }: Prisma.PostFindManyArgs) =>
       posts.filter(
@@ -99,7 +109,8 @@ describe('Posts content security (HTTP)', () => {
 
   beforeEach(() => jest.clearAllMocks());
   const http = () => request(app.getHttpServer());
-  const auth = () => `Bearer ${jwt.sign({ sub: 'admin' })}`;
+  const auth = () =>
+    `Bearer ${jwt.sign({ sub: 'admin', sv: sessionFingerprint('fixture-hash') })}`;
 
   it('lists only published posts, including category filtering', async () => {
     await http().get('/posts?published=false').expect(200, [published]);

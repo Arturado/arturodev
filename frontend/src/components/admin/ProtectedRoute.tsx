@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
+import api from "@/lib/api";
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const [checked, setChecked] = useState(false);
@@ -14,10 +15,15 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     const token = localStorage.getItem("admin_token");
     if (!token) {
       router.replace("/admin");
+      queueMicrotask(() => { if (active) setChecked(true); });
     } else {
-      queueMicrotask(() => { if (active) setAuthed(true); });
+      void api.get("/auth/verify").then(() => {
+        if (active) { setAuthed(true); setChecked(true); }
+      }).catch(() => {
+        localStorage.removeItem("admin_token");
+        if (active) { setChecked(true); router.replace("/admin"); }
+      });
     }
-    queueMicrotask(() => { if (active) setChecked(true); });
     return () => { active = false; };
   }, [router]);
 
