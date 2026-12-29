@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { sessionFingerprint } from '../auth/session-fingerprint';
 import { AllExceptionsFilter } from '../common/all-exceptions.filter';
 import { PrismaService } from '../prisma/prisma.service';
 import { ContactController } from './contact.controller';
@@ -26,6 +27,15 @@ const record = {
   createdAt: '2026-01-01T00:00:00.000Z',
 };
 const prisma = {
+  user: {
+    findUnique: jest.fn(() =>
+      Promise.resolve({
+        id: 'admin',
+        email: 'admin@example.invalid',
+        password: 'fixture-hash',
+      }),
+    ),
+  },
   contact: {
     create: jest.fn(() => ({ id: record.id })),
     findMany: jest.fn(() => [record]),
@@ -97,7 +107,8 @@ describe('Contact HTTP validation and persistence', () => {
 
   const http = () => request(app.getHttpServer());
   const create = (body: object) => http().post('/contact').send(body);
-  const auth = () => `Bearer ${jwt.sign({ sub: 'admin' })}`;
+  const auth = () =>
+    `Bearer ${jwt.sign({ sub: 'admin', sv: sessionFingerprint('fixture-hash') })}`;
 
   it('persists only visitor fields and returns a minimal receipt', async () => {
     await create(input).expect(201, { ok: true, id: record.id });

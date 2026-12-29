@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { JwtStrategy } from '../auth/jwt.strategy';
+import { sessionFingerprint } from '../auth/session-fingerprint';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfigController } from './config.controller';
 import { ConfigService } from './config.service';
@@ -17,6 +18,15 @@ describe('Settings contract (local HTTP)', () => {
     ['show_blog', 'false'],
   ]);
   const prisma = {
+    user: {
+      findUnique: jest.fn(() =>
+        Promise.resolve({
+          id: 'local-test-user',
+          email: 'local@example.invalid',
+          password: 'fixture-hash',
+        }),
+      ),
+    },
     config: {
       findMany: jest.fn(() =>
         Promise.resolve([...values].map(([key, value]) => ({ key, value }))),
@@ -53,7 +63,7 @@ describe('Settings contract (local HTTP)', () => {
       gtmId: 'GTM-ABC1234',
     });
     await http().put('/config').send({ analytics_v1 }).expect(401);
-    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', sv: sessionFingerprint('fixture-hash') })}`;
     await http()
       .put('/config')
       .set('Authorization', auth)
@@ -104,7 +114,7 @@ describe('Settings contract (local HTTP)', () => {
       .expect(401);
     const token = jwt.sign({
       sub: 'local-test-user',
-      email: 'local@example.com',
+      sv: sessionFingerprint('fixture-hash'),
     });
     const auth = `Bearer ${token}`;
     await http()
@@ -155,7 +165,7 @@ describe('Settings contract (local HTTP)', () => {
 
   it('persists editorial documents independently of Settings updates', async () => {
     const http = () => request(app.getHttpServer());
-    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', sv: sessionFingerprint('fixture-hash') })}`;
     const localized = { es: 'Texto', en: 'Text' };
     const services = JSON.stringify({
       version: 1,
@@ -209,7 +219,7 @@ describe('Settings contract (local HTTP)', () => {
       .put('/config')
       .send({ featured_projects_v1: featured })
       .expect(401);
-    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', sv: sessionFingerprint('fixture-hash') })}`;
     await http()
       .put('/config')
       .set('Authorization', auth)
@@ -231,7 +241,7 @@ describe('Settings contract (local HTTP)', () => {
 
   it('persists appearance presets without overwriting editorial documents', async () => {
     const http = () => request(app.getHttpServer());
-    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', email: 'local@example.com' })}`;
+    const auth = `Bearer ${jwt.sign({ sub: 'local-test-user', sv: sessionFingerprint('fixture-hash') })}`;
     const before = (await http().get('/config').expect(200)).body as Record<
       string,
       string

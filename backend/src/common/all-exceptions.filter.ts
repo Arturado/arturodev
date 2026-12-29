@@ -1,9 +1,17 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import type { Request, Response } from 'express';
 
 /**
  * Filtro global: mapea errores conocidos de Prisma a 4xx y loguea todo 5xx
- * con método, ruta y stack. No loguea bodies (pueden traer datos sensibles).
+ * con método, ruta y tipo de error. No loguea cuerpos ni datos personales.
  */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -11,17 +19,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
-    const req = ctx.getRequest();
-    const res = ctx.getResponse();
+    const req = ctx.getRequest<Request>();
+    const res = ctx.getResponse<Response>();
 
     const { status, body } = this.toResponse(exception);
 
     if (status >= 500) {
       const route = String(req.originalUrl ?? req.url ?? '').split('?')[0];
-      const err = exception as Error;
       this.logger.error(
-        `${req.method} ${route} -> ${status}: ${err?.message ?? String(exception)}`,
-        err?.stack,
+        `${req.method} ${route} -> ${status}: ${exception instanceof Error ? exception.name : 'UnknownError'}`,
       );
     }
 
@@ -33,18 +39,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const response = exception.getResponse();
       return {
         status: exception.getStatus(),
-        body: typeof response === 'string' ? { statusCode: exception.getStatus(), message: response } : response,
+        body:
+          typeof response === 'string'
+            ? { statusCode: exception.getStatus(), message: response }
+            : response,
       };
     }
 
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {
       switch (exception.code) {
         case 'P2002':
-          return this.error(HttpStatus.CONFLICT, 'Ya existe un registro con ese valor único (por ejemplo, slug)');
+          return this.error(
+            HttpStatus.CONFLICT,
+            'Ya existe un registro con ese valor único (por ejemplo, slug)',
+          );
         case 'P2025':
           return this.error(HttpStatus.NOT_FOUND, 'Registro no encontrado');
         case 'P2003':
-          return this.error(HttpStatus.BAD_REQUEST, 'Referencia inválida a un registro relacionado');
+          return this.error(
+            HttpStatus.BAD_REQUEST,
+            'Referencia inválida a un registro relacionado',
+          );
       }
     }
 
@@ -52,7 +67,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return this.error(HttpStatus.BAD_REQUEST, 'Datos inválidos');
     }
 
-    return this.error(HttpStatus.INTERNAL_SERVER_ERROR, 'Internal server error');
+    return this.error(
+      HttpStatus.INTERNAL_SERVER_ERROR,
+      'Internal server error',
+    );
   }
 
   private error(status: number, message: string) {
