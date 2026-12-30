@@ -22,7 +22,7 @@ export interface GitHubStats {
   totalForks: number;
 }
 
-const GITHUB_USERNAME = 'Arturado';
+import { getConfig } from './config';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
 const fetchOptions: RequestInit = {
@@ -32,8 +32,11 @@ const fetchOptions: RequestInit = {
 
 export async function getGithubRepos(): Promise<GitHubRepo[]> {
   try {
+    const configured = (await getConfig()).social_github;
+    const username = configured?.match(/^https:\/\/github\.com\/([A-Za-z0-9-]{1,39})\/?$/)?.[1];
+    if (!username) return [];
     const response = await fetch(
-      `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`,
+      `https://api.github.com/users/${username}/repos?sort=updated&per_page=100`,
       fetchOptions
     );
 

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Sora, Inter, JetBrains_Mono, DM_Sans, Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 import HtmlShell from '@/components/providers/HtmlShell';
+import { getConfig, publicIdentity, siteOrigin } from '@/data/config';
+import { seoEntry } from '@/data/seoConfig';
 
 const sora = Sora({
   subsets: ["latin"],
@@ -22,61 +24,28 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-editorial-body", 
 const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-editorial-accent", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-hero", display: "swap" });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://www.arturodev.info"),
-  title: {
-    default: "Arturo Vásquez — Senior Full-Stack Developer",
-    template: "%s | Arturo Vasquez",
-  },
-  description:
-    "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web, con foco en e-commerce, integraciones y software a medida.",
-  keywords: [
-    "full stack developer",
-    "wordpress developer",
-    "react developer",
-    "nestjs",
-    "magento",
-    "woocommerce",
-    "freelance developer chile",
-  ],
-  authors: [{ name: "Arturo Vasquez", url: "https://www.arturodev.info" }],
-  creator: "Arturo Vasquez",
-  openGraph: {
-    type: "website",
-    locale: "es_CL",
-    url: "https://www.arturodev.info",
-    siteName: "Arturo Vásquez — Senior Full-Stack Developer",
-    title: "Arturo Vásquez — Senior Full-Stack Developer",
-    description:
-      "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web, con foco en e-commerce, integraciones y software a medida.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Arturo Vásquez — Senior Full-Stack Developer",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Arturo Vásquez — Senior Full-Stack Developer",
-    description: "Senior Full-Stack Developer con más de 10 años de experiencia en desarrollo web.",
-    images: ["/og-image.png"],
-    creator: "@arturado",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getConfig();
+  const identity = publicIdentity(config);
+  const origin = siteOrigin(config);
+  const seo = seoEntry(config.seo_v1, 'home', 'es');
+  const title = seo.title || [identity.name, identity.title].filter(Boolean).join(' — ');
+  const description = seo.description || config.site_description?.trim() || identity.title || identity.name;
+  const image = seo.image ? seo.image.startsWith('/') ? `${origin}${seo.image}` : seo.image : origin ? `${origin}/opengraph-image` : '';
+  return {
+    ...(origin ? { metadataBase: new URL(origin) } : {}),
+    title: { default: title, template: `%s | ${identity.name}` },
+    description,
+    ...(seo.keywords.length ? { keywords: seo.keywords } : {}),
+    ...(config.site_name?.trim() ? { authors: [{ name: identity.name, ...(origin ? { url: origin } : {}) }], creator: identity.name } : {}),
+    openGraph: {
+      type: 'website', locale: 'es_CL', siteName: seo.ogTitle || identity.name, title: seo.ogTitle || title, description: seo.ogDescription || description,
+      ...(origin ? { url: origin, ...(image ? { images: [{ url: image, width: 1200, height: 630, alt: title }] } : {}) } : {}),
     },
-  },
-};
+    twitter: { card: 'summary_large_image', title: seo.twitterTitle || title, description: seo.twitterDescription || description, ...(origin && image ? { images: [image] } : {}) },
+    robots: { index: Boolean(origin), follow: Boolean(origin) },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <HtmlShell fontClasses={`${sora.variable} ${inter.variable} ${mono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${manrope.variable}`}>{children}</HtmlShell>;

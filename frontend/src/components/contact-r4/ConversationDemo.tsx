@@ -5,6 +5,7 @@ import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
+import type { SiteConfig } from '@/data/config';
 import { publicPath } from '@/lib/publicRoutes';
 import { budgetRanges, categories, progressState, questionById, summary, urgentQuestion, validateAll, welcome, type Answer, type ContactAnswer, type Locale, type Question } from './flow';
 import { useContactFlow } from './ContactFlowProvider';
@@ -41,10 +42,10 @@ function QuestionField({ question, value, locale, categoryId, errors, onChange }
   })}</div>;
 }
 
-function CallRequestDialog({ locale }: { locale: Locale }) {
+function CallRequestDialog({ locale, owner }: { locale: Locale; owner: string }) {
   const t = ui[locale]; const ref = useRef<HTMLDialogElement>(null); const trigger = useRef<HTMLButtonElement>(null);
   const { executeRecaptcha } = useGoogleReCaptcha();
-  const [fields, setFields] = useState<CallFields>({ name: '', email: '', reason: '', availability: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Santiago', message: '' });
+  const [fields, setFields] = useState<CallFields>({ name: '', email: '', reason: '', availability: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', message: '' });
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<'idle'|'submitting'|'accepted'|'error'>('idle');
   const requestRef = useRef<{ id: string; content: string } | null>(null);
@@ -83,7 +84,7 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
           <p>{t.callNote}</p>
           <form onSubmit={send}>
             <div className={styles.fieldGrid}>{labels.map(({ key, label, type, min, max, required }) => <label key={key}>{label}<input type={type} required={required} minLength={min} maxLength={max} value={fields[key]} disabled={status === 'submitting'} onChange={event => { setFields({ ...fields, [key]: event.target.value }); setStatus('idle'); }} /></label>)}</div>
-            <ConsentField locale={locale} checked={consent} disabled={status === 'submitting'} required onChange={setConsent} />
+            <ConsentField locale={locale} owner={owner} checked={consent} disabled={status === 'submitting'} required onChange={setConsent} />
             {status === 'error' && <p role="alert" className={styles.error}>{requestError(locale, errorCode)}</p>}
             <div className={styles.controls}><button type="button" className={styles.softButton} onClick={() => ref.current?.close()}>{t.close}</button><button type="submit" className={styles.primaryButton} disabled={status === 'submitting'}>{status === 'submitting' ? sendingLabel(locale) : status === 'error' ? retryLabel(locale) : submitLabel(locale)}</button></div>
           </form>
@@ -94,9 +95,9 @@ function CallRequestDialog({ locale }: { locale: Locale }) {
   </>;
 }
 
-const consentLabel = (locale: Locale) => locale === 'es' ? 'Acepto que Arturo Vásquez use mis datos y esta solicitud solo para responderme y coordinar una conversación. No me suscribo a comunicaciones comerciales.' : 'I agree that Arturo Vásquez may use my details and this request only to respond and coordinate a conversation. I am not subscribing to marketing messages.';
-function ConsentField({ locale, checked, disabled, required, invalid, onChange }: { locale: Locale; checked: boolean; disabled: boolean; required?: boolean; invalid?: boolean; onChange: (value: boolean) => void }) {
-  return <div className={styles.consent}><label><input type="checkbox" required={required} checked={checked} disabled={disabled} aria-invalid={invalid} aria-describedby={invalid ? 'contact-step-error' : undefined} onChange={event => onChange(event.target.checked)} />{consentLabel(locale)}</label><Link href={locale === 'en' ? '/en/privacidad' : '/privacidad'} target="_blank" rel="noopener noreferrer" lang={locale}>{locale === 'es' ? 'Leer la política de privacidad' : 'Read the privacy policy'}</Link></div>;
+const consentLabel = (locale: Locale, owner: string) => locale === 'es' ? `Acepto que ${owner} use mis datos y esta solicitud solo para responderme y coordinar una conversación. No me suscribo a comunicaciones comerciales.` : `I agree that ${owner} may use my details and this request only to respond and coordinate a conversation. I am not subscribing to marketing messages.`;
+function ConsentField({ locale, owner, checked, disabled, required, invalid, onChange }: { locale: Locale; owner: string; checked: boolean; disabled: boolean; required?: boolean; invalid?: boolean; onChange: (value: boolean) => void }) {
+  return <div className={styles.consent}><label><input type="checkbox" required={required} checked={checked} disabled={disabled} aria-invalid={invalid} aria-describedby={invalid ? 'contact-step-error' : undefined} onChange={event => onChange(event.target.checked)} />{consentLabel(locale, owner)}</label><Link href={locale === 'en' ? '/en/privacidad' : '/privacidad'} target="_blank" rel="noopener noreferrer" lang={locale}>{locale === 'es' ? 'Leer la política de privacidad' : 'Read the privacy policy'}</Link></div>;
 }
 
 const submitLabel = (locale: Locale) => locale === 'es' ? 'Enviar solicitud' : 'Send request';
@@ -104,8 +105,9 @@ const sendingLabel = (locale: Locale) => locale === 'es' ? 'Enviando…' : 'Send
 const retryLabel = (locale: Locale) => locale === 'es' ? 'Reintentar' : 'Retry';
 const requestError = (locale: Locale, status: number | null) => status === 409 ? (locale === 'es' ? 'La solicitud cambió. Revisa tus datos antes de volver a enviar.' : 'The request changed. Review your details before sending again.') : (locale === 'es' ? 'No pudimos confirmar la solicitud. Puedes reintentar con tus respuestas guardadas.' : 'We could not confirm the request. You can retry with your answers saved.');
 
-export default function ConversationDemo() {
+export default function ConversationDemo({ config }: { config?: Partial<SiteConfig> }) {
   const { locale } = useLanguage(); const t = ui[locale];
+  const owner = config?.site_name?.trim() || (locale === 'es' ? 'el responsable del sitio' : 'the site owner');
   const router = useRouter();
   const toggleLocale = () => {
     const url = new URL(window.location.href);
@@ -153,12 +155,12 @@ export default function ConversationDemo() {
     } catch { dispatch({ type: 'fail' }); } finally { inFlightRef.current = false; }
   };
   const wa = state.status === 'accepted' ? whatsappUrl(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER, locale) : null;
-  return <section id="contacto" className={styles.shell}><header className={styles.top}><span>{locale === 'es' ? 'Contacto' : 'Contact'}</span><div className={styles.topActions}><button type="button" className={styles.softButton} aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish'} onClick={toggleLocale}>{locale === 'es' ? 'EN' : 'ES'}</button><CallRequestDialog locale={locale} /></div></header><div className={`${styles.card} ${state.categoryId ? styles.compact : ''}`}><p className={styles.kicker}>ArturoDev / Contact</p><h2>{welcome.title[locale]}</h2>{!state.categoryId && <p className={styles.lead}>{welcome.message[locale]}</p>}{progress && <div className={styles.progress}><span>{t.progress} {progress.current} {t.of} {progress.total}</span><progress value={progress.current} max={progress.total} aria-label={`${t.progress} ${progress.current} ${t.of} ${progress.total}`} /></div>}
+  return <section id="contacto" className={styles.shell}><header className={styles.top}><span>{locale === 'es' ? 'Contacto' : 'Contact'}</span><div className={styles.topActions}><button type="button" className={styles.softButton} aria-label={locale === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish'} onClick={toggleLocale}>{locale === 'es' ? 'EN' : 'ES'}</button><CallRequestDialog locale={locale} owner={owner} /></div></header><div className={`${styles.card} ${state.categoryId ? styles.compact : ''}`}><p className={styles.kicker}>{config?.site_name?.trim() || 'Portafolio'} / Contact</p><h2>{welcome.title[locale]}</h2>{!state.categoryId && <p className={styles.lead}>{welcome.message[locale]}</p>}{progress && <div className={styles.progress}><span>{t.progress} {progress.current} {t.of} {progress.total}</span><progress value={progress.current} max={progress.total} aria-label={`${t.progress} ${progress.current} ${t.of} ${progress.total}`} /></div>}
     {state.stepId === 'category' ? <section key="category" className={styles.stepPanel}><h3 ref={titleRef} tabIndex={-1}>{welcome.prompt[locale]}</h3><p>{t.intro}</p><div className={styles.categoryGrid}>{categories.map(item => <button type="button" key={item.id} className={styles.option} onClick={() => { if (isServiceKind(item.id)) { trackEvent({ event: 'contact_start', contact_type: 'project' }); trackEvent({ event: 'service_select', service: item.id }); } dispatch({ type: 'chooseCategory', id: item.id }); }}>{item.label[locale]}</button>)}</div></section>  : state.stepId === 'review' ? <section key="review" className={styles.stepPanel}>
       {state.status === 'accepted' ? <Acceptance locale={locale} whatsappHref={wa} contactType="project" onReset={() => { requestRef.current = null; dispatch({ type: 'reset' }); }} /> : <>
         <h3 ref={titleRef} tabIndex={-1}>{t.review}</h3>
         <dl className={styles.summary}>{summary(state, locale).map(row => <div key={row.id}><dt>{row.question}</dt><dd>{row.answer}</dd><button type="button" onClick={() => dispatch({ type: 'edit', id: row.id })}>{t.edit}</button></div>)}</dl>
-        <ConsentField locale={locale} checked={state.consent} disabled={state.status === 'submitting'} invalid={state.errors.includes('consent')} onChange={value => dispatch({ type: 'setConsent', value })} />
+        <ConsentField locale={locale} owner={owner} checked={state.consent} disabled={state.status === 'submitting'} invalid={state.errors.includes('consent')} onChange={value => dispatch({ type: 'setConsent', value })} />
         {error && <p id="contact-step-error" role="alert" className={styles.error}>{error}</p>}
         <div className={styles.controls}><button type="button" className={styles.softButton} onClick={() => dispatch({ type: 'back' })}>{t.back}</button><button type="button" className={styles.primaryButton} disabled={state.status === 'submitting'} onClick={submitProject}>{state.status === 'submitting' ? sendingLabel(locale) : state.status === 'error' ? retryLabel(locale) : submitLabel(locale)}</button></div>
         {state.status === 'error' && <p role="alert" className={styles.error}>{requestError(locale, errorCode)}</p>}

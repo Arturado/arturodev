@@ -1,10 +1,11 @@
 'use client';
 
-import { privacyContent, type PrivacyLocale } from './content';
+import { resolvedPrivacyContent, type PrivacyLocale } from './content';
+import type { SiteConfig } from '@/data/config';
 import styles from './privacy.module.css';
 
-export default function PrivacyContent({ locale }: { locale: PrivacyLocale }) {
-  const content = privacyContent[locale];
+export default function PrivacyContent({ locale, config }: { locale: PrivacyLocale; config: SiteConfig }) {
+  const content = resolvedPrivacyContent(locale, config);
 
   return <div className={`page-light ${styles.page}`}>
     <article className={styles.article} aria-labelledby="privacy-title" lang={locale}>
@@ -18,7 +19,7 @@ export default function PrivacyContent({ locale }: { locale: PrivacyLocale }) {
         {content.sections.map(section => <section key={section.id} aria-labelledby={`privacy-${section.id}`} className={styles.section}>
           <h2 id={`privacy-${section.id}`}>{section.title}</h2>
           {section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-          {section.id === 'rights' && <a className={styles.contact} href="mailto:hola@arturodev.info">{content.contact}</a>}
+          {section.id === 'rights' && config.site_email && <a className={styles.contact} href={`mailto:${config.site_email}`}>{content.contact}</a>}
         </section>)}
         <div className={styles.providers}>
           <h2>{content.providers}</h2>

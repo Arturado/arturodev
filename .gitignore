@@ -6,5 +6,6 @@ dist/
 .next/
 .env.production
 secret.key
+.vercel
 .env*
 !.env.example

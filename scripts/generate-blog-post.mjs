@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const apiKey = process.env.GEMINI_API_KEY;
-const backendUrl = process.env.BACKEND_URL || "https://arturodev-api.vercel.app/api";
+const backendUrl = process.env.BACKEND_URL;
 const blogApiSecret = process.env.BLOG_API_SECRET;
 
 if (!apiKey) {
@@ -11,6 +11,11 @@ if (!apiKey) {
 
 if (!blogApiSecret) {
   console.error("❌ Error: BLOG_API_SECRET no está configurada.");
+  process.exit(1);
+}
+
+if (!backendUrl) {
+  console.error("❌ Error: BACKEND_URL no está configurada.");
   process.exit(1);
 }
 

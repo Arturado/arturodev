@@ -3,6 +3,8 @@
 import { useLayoutEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { adminIdentity } from '@/data/config';
+import { useAdminConfig } from '@/contexts/AdminConfigContext';
 
 const links = [
   ['Dashboard', '/admin/dashboard'], ['About', '/admin/about'], ['Proyectos', '/admin/projects'],
@@ -36,12 +38,14 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const config = useAdminConfig();
+  const panelName = adminIdentity(config).panelName;
   const logout = () => { localStorage.removeItem('admin_token'); router.push('/admin'); };
   return <>
-    <div className="admin-mobile-bar"><strong>arturo<span>.</span>admin</strong><button type="button" aria-expanded={open} aria-controls="admin-navigation" onClick={() => setOpen(value => !value)}>{open ? 'Cerrar menú' : 'Abrir menú'}</button></div>
+    <div className="admin-mobile-bar"><strong>{panelName}</strong><button type="button" aria-expanded={open} aria-controls="admin-navigation" onClick={() => setOpen(value => !value)}>{open ? 'Cerrar menú' : 'Abrir menú'}</button></div>
     {open && <button className="admin-nav-scrim" type="button" aria-label="Cerrar menú" onClick={() => setOpen(false)} />}
     <aside className={`admin-sidebar ${open ? 'is-open' : ''}`} id="admin-navigation">
-      <Link href="/admin/dashboard" className="admin-brand">arturo<span>.</span>admin</Link>
+      <Link href="/admin/dashboard" className="admin-brand">{panelName}</Link>
       <p className="admin-nav-label">Espacio de trabajo</p>
       <nav aria-label="Navegación del panel">{links.map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={pathname === href ? 'page' : undefined} className={pathname === href ? 'active' : ''}>{label}</Link>)}</nav>
       <div className="admin-sidebar-footer"><ThemeToggle /><a href="/" target="_blank" rel="noopener noreferrer">Ver sitio público ↗</a><button type="button" onClick={logout}>Cerrar sesión</button></div>

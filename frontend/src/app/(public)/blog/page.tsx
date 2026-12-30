@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPosts } from "@/data/posts";
 import { getCategories } from "@/data/categories";
@@ -6,7 +5,7 @@ import { getConfig } from "@/data/config";
 import BlogListing from "@/components/sections/BlogListing";
 import { blogMetadata } from '@/lib/publicPageMetadata';
 
-export const metadata: Metadata = blogMetadata('es');
+export async function generateMetadata() { return blogMetadata('es'); }
 
 export default async function BlogPage() {
   const [posts, categories, config] = await Promise.all([

@@ -23,12 +23,13 @@ export function POST(req: Request) {
     async (id: string, contact: ContactInput) => {
       const apiKey = process.env.RESEND_API_KEY;
       const recipient = process.env.CONTACT_EMAIL;
-      if (!apiKey || !recipient) return false;
+      const sender = process.env.CONTACT_FROM_EMAIL || recipient;
+      if (!apiKey || !recipient || !sender) return false;
       const resend = new Resend(apiKey);
       const { error } = await resend.emails.send({
-        from: "Arturo <hola@arturodev.info>",
+        from: sender,
         to: recipient,
-        subject: "Nuevo mensaje desde arturodev.info",
+        subject: "Nuevo mensaje de contacto",
         text: `Nombre: ${contact.name}\nEmail: ${contact.email}\n\n${contact.message}`,
         replyTo: contact.email,
       }, { idempotencyKey: `contact/${id}` });

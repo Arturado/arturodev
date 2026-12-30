@@ -11,7 +11,7 @@ export function publicPath(pathname: string, locale: PublicLocale): string {
 
 export function publicHref(href: string, locale: PublicLocale): string {
   if (locale === 'es' || !href.startsWith('/')) return href;
-  const url = new URL(href, 'https://www.arturodev.info');
+  const url = new URL(href, 'https://example.invalid');
   if (!/^\/(?:$|blog(?:\/|$)|portfolio(?:\/|$)|curriculum$|privacidad$)/.test(url.pathname)) return href;
   return `${publicPath(url.pathname, locale)}${url.search}${url.hash}`;
 }

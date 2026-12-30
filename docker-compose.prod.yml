@@ -7,17 +7,16 @@ x-logging: &logging
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: arturodev_db
     restart: unless-stopped
     logging: *logging
     environment:
-      POSTGRES_DB: arturodev
-      POSTGRES_USER: arturodev_user
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:?DB_NAME es obligatorio}
+      POSTGRES_USER: ${DB_USER:?DB_USER es obligatorio}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD es obligatorio}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U arturodev_user -d arturodev"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -26,7 +25,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: arturodev_backend
     restart: unless-stopped
     logging: *logging
     env_file: .env.production
@@ -52,7 +50,6 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
         NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: ${NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}
         NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-    container_name: arturodev_frontend
     restart: unless-stopped
     logging: *logging
     env_file: .env.production

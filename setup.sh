@@ -31,9 +31,9 @@ temp_env=''
 trap 'if [[ -n "$temp_env" && -f "$temp_env" ]]; then rm -- "$temp_env"; fi' EXIT
 if [[ ! -f .env ]]; then
   command -v openssl >/dev/null || { echo 'OpenSSL no está instalado.' >&2; exit 1; }
-  db_name=${DB_NAME:-arturodev}
-  db_user=${DB_USER:-arturodev_user}
-  compose_name=${COMPOSE_PROJECT_NAME:-arturodev}
+  db_name=${DB_NAME:-portfolio}
+  db_user=${DB_USER:-portfolio_user}
+  compose_name=${COMPOSE_PROJECT_NAME:-portfolio}
   frontend_port=${FRONTEND_PORT:-3000}
   backend_port=${BACKEND_PORT:-4000}
   if [[ ! "$db_name" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]] ||

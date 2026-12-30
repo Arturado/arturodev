@@ -19,7 +19,11 @@ const contact: ClaimedContact = {
 
 function adapter(http: jest.Mock) {
   return new ResendNotificationAdapter(
-    () => ({ apiKey: 'fixture-only-key', recipient: 'hola@arturodev.info' }),
+    () => ({
+      apiKey: 'fixture-only-key',
+      recipient: 'fixture@example.invalid',
+      sender: 'sender@example.invalid',
+    }),
     http as typeof fetch,
   );
 }
@@ -52,7 +56,8 @@ describe('R4 Resend notification adapter', () => {
       >;
       expect(body).toMatchObject({
         reply_to: [contact.email],
-        to: ['hola@arturodev.info'],
+        to: ['fixture@example.invalid'],
+        from: 'sender@example.invalid',
       });
       expect(body).not.toHaveProperty('html');
       expect(body.subject).toContain(
@@ -153,7 +158,7 @@ describe('R4 Resend notification adapter', () => {
   it('fails closed when configuration is absent', async () => {
     const http = jest.fn();
     const sender = new ResendNotificationAdapter(
-      () => ({ recipient: 'hola@arturodev.info' }),
+      () => ({ recipient: 'contacto@example.com' }),
       http as typeof fetch,
     );
     expect(sender.isConfigured()).toBe(false);
@@ -161,5 +166,45 @@ describe('R4 Resend notification adapter', () => {
       NotificationSendError,
     );
     expect(http).not.toHaveBeenCalled();
+  });
+
+  it('accepts a validated sender display name and rejects injected sender headers', async () => {
+    const http = jest.fn(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ id: 'provider-fixture-id' }), {
+          status: 200,
+        }),
+      ),
+    );
+    const named = new ResendNotificationAdapter(
+      () => ({
+        apiKey: 'fixture-only-key',
+        recipient: 'fixture@example.invalid',
+        sender: 'Example Team <sender@example.invalid>',
+      }),
+      http as typeof fetch,
+    );
+    expect(named.isConfigured()).toBe(true);
+    await named.send(contact);
+    const body = JSON.parse(
+      (http.mock.calls[0] as unknown as [string, RequestInit])[1]
+        .body as string,
+    ) as Record<string, unknown>;
+    expect(body.from).toBe('Example Team <sender@example.invalid>');
+
+    const invalid = new ResendNotificationAdapter(
+      () => ({
+        apiKey: 'fixture-only-key',
+        recipient: 'fixture@example.invalid',
+        sender:
+          'Example Team\r\nBcc: other@example.invalid <sender@example.invalid>',
+      }),
+      http as typeof fetch,
+    );
+    expect(invalid.isConfigured()).toBe(false);
+    await expect(invalid.send(contact)).rejects.toMatchObject({
+      code: 'configuration_missing',
+    });
+    expect(http).toHaveBeenCalledTimes(1);
   });
 });

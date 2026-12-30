@@ -1,12 +1,20 @@
 import { BadRequestException } from '@nestjs/common';
 import { validateEditorialDocument } from './editorial-contract';
 import { validateFeaturedProjectsJson } from './featured-projects-contract';
+import { validateSeoDocument } from './seo-contract';
 
 const textLimits: Record<string, number> = {
   site_name: 120,
   site_title: 160,
   site_description: 600,
+  hero_role_es: 120,
+  hero_role_en: 120,
+  hero_description_es: 600,
+  hero_description_en: 600,
   site_email: 254,
+  site_domain: 255,
+  admin_display_name: 120,
+  admin_panel_name: 80,
   site_location: 160,
   footer_copyright: 180,
 };
@@ -121,20 +129,24 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
     if (
       typeof value !== 'string' ||
       value.length >
-        (key === 'analytics_v1'
-          ? 128
-          : key === 'featured_projects_v1'
-            ? 512
-            : key === 'footer_links_v1'
-              ? 6000
-              : key === 'services_editorial_v1' ||
-                  key === 'collaboration_editorial_v1'
-                ? 16000
-                : 2048)
+        (key === 'seo_v1'
+          ? 10000
+          : key === 'analytics_v1'
+            ? 128
+            : key === 'featured_projects_v1'
+              ? 512
+              : key === 'footer_links_v1'
+                ? 6000
+                : key === 'services_editorial_v1' ||
+                    key === 'collaboration_editorial_v1'
+                  ? 16000
+                  : 2048)
     )
       throw new BadRequestException(`Valor inválido: ${key}`);
     const textLimit = textLimits[key];
-    if (key === 'analytics_v1') {
+    if (key === 'seo_v1') {
+      if (value) validateSeoDocument(value);
+    } else if (key === 'analytics_v1') {
       let document: unknown;
       try {
         document = JSON.parse(value);
@@ -149,7 +161,8 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
         fields.version !== 1 ||
         typeof fields.enabled !== 'boolean' ||
         typeof fields.gtmId !== 'string' ||
-        !/^GTM-[A-Z0-9]{6,12}$/.test(fields.gtmId)
+        (!(fields.gtmId === '' && fields.enabled === false) &&
+          !/^GTM-[A-Z0-9]{6,12}$/.test(fields.gtmId))
       ) {
         throw new BadRequestException('Analítica inválida');
       }
@@ -168,6 +181,27 @@ export function validateConfigUpdate(input: unknown): Record<string, string> {
       if (value) validateEditorialDocument(key, value);
     } else if (key === 'footer_links_v1') {
       if (value) validateFooterLinksJson(value);
+    } else if (key === 'site_domain') {
+      if (value.length > textLimits.site_domain)
+        throw new BadRequestException('Dominio inválido');
+      if (value) {
+        try {
+          const url = new URL(value);
+          if (
+            url.origin !== value ||
+            url.username ||
+            url.password ||
+            (url.protocol !== 'https:' &&
+              !(
+                url.protocol === 'http:' &&
+                ['localhost', '127.0.0.1'].includes(url.hostname)
+              ))
+          )
+            throw new Error();
+        } catch {
+          throw new BadRequestException('Dominio inválido');
+        }
+      }
     } else if (textLimit) {
       if (
         value.length > textLimit ||

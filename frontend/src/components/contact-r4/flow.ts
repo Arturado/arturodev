@@ -23,7 +23,7 @@ const q = (id: string, type: Question['type'], es: string, en: string, options?:
 
 export const welcome = {
   title: l('Hablemos de tu proyecto', "Let's talk about your project"),
-  message: l('¡Hola! 👋 Soy el asistente de contacto de ArturoDev. Te ayudaré a organizar la información de tu proyecto para que Arturo pueda revisarla', "Hi! 👋 I'm ArturoDev's contact assistant. I'll help you organize the details of your project so Arturo can review them"),
+  message: l('¡Hola! 👋 Te ayudaré a organizar la información de tu proyecto para que podamos revisarla.', "Hi! 👋 I'll help you organize the details of your project so we can review them."),
   prompt: l('¿Qué necesitas desarrollar?', 'What do you need to build?'),
 };
 

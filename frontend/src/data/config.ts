@@ -5,7 +5,15 @@ export type SiteConfig = {
   site_name: string;
   site_title: string;
   site_description: string;
+  seo_v1?: string;
+  hero_role_es?: string;
+  hero_role_en?: string;
+  hero_description_es?: string;
+  hero_description_en?: string;
   site_email: string;
+  site_domain: string;
+  admin_display_name: string;
+  admin_panel_name: string;
   site_location: string;
   site_available: string;
   social_github: string;
@@ -28,15 +36,31 @@ export type SiteConfig = {
   footer_link_3_label_es?: string; footer_link_3_label_en?: string; footer_link_3_href?: string;
 };
 
-export const PUBLIC_IDENTITY = { name: 'Arturo Vasquez', title: 'full-stack dev' };
+export const PUBLIC_IDENTITY = { name: 'Portafolio', title: '' };
 export function publicIdentity(config?: Partial<SiteConfig>) {
   return { name: config?.site_name?.trim() || PUBLIC_IDENTITY.name, title: config?.site_title?.trim() || PUBLIC_IDENTITY.title };
 }
 
-export const PUBLIC_CONTACT_EMAIL = 'hola@arturodev.info';
+export const PUBLIC_CONTACT_EMAIL = '';
 
 export function getPublicContactEmail(config: Pick<SiteConfig, 'site_email'>): string {
   return config.site_email?.trim() || PUBLIC_CONTACT_EMAIL;
+}
+
+export function siteOrigin(config?: Partial<SiteConfig>): string {
+  const value = config?.site_domain?.trim();
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    return url.origin === value && (url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) ? value : '';
+  } catch { return ''; }
+}
+
+export function adminIdentity(config?: Partial<SiteConfig>) {
+  return {
+    displayName: config?.admin_display_name?.trim() || 'Administrador',
+    panelName: config?.admin_panel_name?.trim() || 'Panel',
+  };
 }
 
 export const getConfig = cache(async (): Promise<SiteConfig> => {

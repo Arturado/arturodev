@@ -1,25 +1,18 @@
-import type { Metadata } from "next";
-import type { CurriculumLocale } from "./content";
+import type { Metadata } from 'next';
+import type { CurriculumLocale } from './content';
+import { getConfig, publicIdentity } from '@/data/config';
+import { getCurriculum } from '@/data/curriculum';
+import { publicMetadata } from '@/lib/publicSeo';
 
 export function curriculumLocaleFromQuery(lang: string | string[] | undefined): CurriculumLocale {
-  return lang === "en" ? "en" : "es";
+  return lang === 'en' ? 'en' : 'es';
 }
 
-export function curriculumMetadata(locale: CurriculumLocale): Metadata {
-  const title = locale === 'en' ? 'Arturo Vásquez — Senior Full-Stack Developer | Resume' : 'Arturo Vásquez — Senior Full-Stack Developer | Currículum';
-  const description = locale === "en"
-    ? "Resume of Arturo Vásquez, Senior Full-Stack Developer specializing in e-commerce and integrations, with over 10 years of web development experience."
-    : "Currículum de Arturo Vásquez, Senior Full-Stack Developer especializado en e-commerce e integraciones, con más de 10 años en desarrollo web.";
-  const url = locale === "en" ? "/en/curriculum" : "/curriculum";
-
-  return {
-    title: { absolute: title },
-    description,
-    alternates: {
-      canonical: url,
-      languages: { "es-CL": "/curriculum", "en-US": "/en/curriculum" },
-    },
-    openGraph: { title, description, locale: locale === "en" ? "en_US" : "es_CL", url, images: ["/og-image.png"] },
-    twitter: { title, description, images: ["/og-image.png"] },
-  };
+export async function curriculumMetadata(locale: CurriculumLocale): Promise<Metadata> {
+  const [config, document] = await Promise.all([getConfig(), getCurriculum()]);
+  if (!document) return { title: locale === 'en' ? 'Resume' : 'Currículum', robots: { index: false, follow: false } };
+  const identity = publicIdentity(config);
+  const title = `${document.contact.name || identity.name} | ${locale === 'en' ? 'Resume' : 'Currículum'}`;
+  const description = document[locale].profile || config.site_description || identity.title || identity.name;
+  return publicMetadata({ locale, path: '/curriculum', page: 'curriculum', title, description, config });
 }

@@ -54,8 +54,8 @@ describe('Settings contract (local HTTP)', () => {
       JSON.parse((initial.body as Record<string, string>).analytics_v1),
     ).toEqual({
       version: 1,
-      enabled: true,
-      gtmId: 'GTM-MWH2HPZ6',
+      enabled: false,
+      gtmId: '',
     });
     const analytics_v1 = JSON.stringify({
       version: 1,

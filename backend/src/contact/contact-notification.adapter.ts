@@ -18,7 +18,7 @@ export class NotificationSendError extends Error {
   }
 }
 
-type ResendConfig = { apiKey?: string; recipient?: string };
+type ResendConfig = { apiKey?: string; recipient?: string; sender?: string };
 
 function validAddress(value: string | undefined): value is string {
   return (
@@ -27,6 +27,18 @@ function validAddress(value: string | undefined): value is string {
     !/[\r\n]/.test(value) &&
     isEmail(value)
   );
+}
+
+function validSender(value: string | undefined): value is string {
+  if (typeof value !== 'string' || value.length > 320) return false;
+  const match = /^([^<>\r\n]{1,80}) <([^<>\r\n]+)>$/.exec(value);
+  if (validAddress(value)) return true;
+  if (!match || match[1] !== match[1].trim() || !validAddress(match[2]))
+    return false;
+  return !Array.from(match[1]).some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
 }
 
 function render(contact: ClaimedContact): { subject: string; text: string } {
@@ -84,7 +96,7 @@ function render(contact: ClaimedContact): { subject: string; text: string } {
       (row) => `${row.label}:\n${emailValue(row.value)}`,
     ),
   ];
-  return { subject: `[ArturoDev] ${title}`, text: lines.join('\n') };
+  return { subject: title, text: lines.join('\n') };
 }
 
 /** Uses Resend's email API with an abortable request; no HTML is rendered. */
@@ -95,13 +107,15 @@ export class ResendNotificationAdapter implements NotificationSender {
   ) {}
 
   isConfigured(): boolean {
-    const { apiKey, recipient } = this.config();
-    return Boolean(apiKey?.trim() && validAddress(recipient));
+    const { apiKey, recipient, sender } = this.config();
+    return Boolean(
+      apiKey?.trim() && validAddress(recipient) && validSender(sender),
+    );
   }
 
   async send(contact: ClaimedContact): Promise<string> {
-    const { apiKey, recipient } = this.config();
-    if (!apiKey?.trim() || !validAddress(recipient)) {
+    const { apiKey, recipient, sender } = this.config();
+    if (!apiKey?.trim() || !validAddress(recipient) || !validSender(sender)) {
       throw new NotificationSendError('configuration_missing', true);
     }
     const rendered = render(contact);
@@ -115,7 +129,7 @@ export class ResendNotificationAdapter implements NotificationSender {
           'Idempotency-Key': `r4-contact/${contact.id}`,
         },
         body: JSON.stringify({
-          from: 'Arturo <hola@arturodev.info>',
+          from: sender,
           to: [recipient],
           reply_to: [contact.email],
           subject: rendered.subject,

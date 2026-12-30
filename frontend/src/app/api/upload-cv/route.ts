@@ -22,7 +22,7 @@ export function POST(req: Request) {
       api_secret: process.env.CLOUDINARY_API_SECRET,
     });
     const result = await cloudinary.uploader.upload(dataUri, {
-      resource_type: 'raw', folder: 'arturodev/cv', public_id: `cv-${locale}-${Date.now()}.pdf`, overwrite: false,
+      resource_type: 'raw', folder: `${process.env.CLOUDINARY_FOLDER || 'portfolio'}/cv`, public_id: `cv-${locale}-${Date.now()}.pdf`, overwrite: false,
     });
     return result.secure_url;
   });

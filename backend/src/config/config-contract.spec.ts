@@ -4,13 +4,13 @@ describe('config update contract', () => {
   it('accepts existing settings and bounded footer fields', () => {
     expect(
       validateConfigUpdate({
-        site_name: 'Arturo',
+        site_name: 'Estudio Ejemplo',
         show_blog: 'false',
         primary_color: '#7c3aed',
         footer_link_1_href: '/#contacto',
       }),
     ).toEqual({
-      site_name: 'Arturo',
+      site_name: 'Estudio Ejemplo',
       show_blog: 'false',
       primary_color: '#7c3aed',
       footer_link_1_href: '/#contacto',
@@ -21,6 +21,27 @@ describe('config update contract', () => {
       validateConfigUpdate({ site_description: 'Una línea\nOtra línea' })
         .site_description,
     ).toBe('Una línea\nOtra línea');
+  });
+  it('accepts configured identity and rejects unsafe public origins', () => {
+    expect(
+      validateConfigUpdate({
+        site_domain: 'https://example.com',
+        admin_display_name: 'Editora',
+        admin_panel_name: 'Panel',
+      }),
+    ).toEqual({
+      site_domain: 'https://example.com',
+      admin_display_name: 'Editora',
+      admin_panel_name: 'Panel',
+    });
+    for (const site_domain of [
+      'javascript:alert(1)',
+      'https://example.com/path',
+      'https://user:pass@example.com',
+      'http://example.com',
+    ]) {
+      expect(() => validateConfigUpdate({ site_domain })).toThrow();
+    }
   });
   it('accepts a versioned ordered list of eight complete links', () => {
     const links = Array.from({ length: 8 }, (_, index) => ({

@@ -22,8 +22,10 @@ import {
         new ResendNotificationAdapter(
           () => ({
             apiKey: process.env.RESEND_API_KEY,
-            recipient:
-              process.env.CONTACT_EMAIL?.trim() || 'hola@arturodev.info',
+            recipient: process.env.CONTACT_EMAIL?.trim(),
+            sender:
+              process.env.CONTACT_FROM_EMAIL?.trim() ||
+              process.env.CONTACT_EMAIL?.trim(),
           }),
           (...args: Parameters<typeof fetch>) => globalThis.fetch(...args),
         ),

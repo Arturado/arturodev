@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next';
+import { getConfig, siteOrigin } from '@/data/config';
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const origin = siteOrigin(await getConfig());
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
-      disallow: ['/admin', '/api/'],
+      ...(origin ? { allow: '/', disallow: ['/admin', '/api/'] } : { disallow: '/' }),
     },
-    sitemap: 'https://www.arturodev.info/sitemap.xml',
+    ...(origin ? { sitemap: `${origin}/sitemap.xml` } : {}),
   };
 }
