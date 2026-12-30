@@ -21,7 +21,7 @@ test("R3 editorial content has five bilingual services, two modes and four steps
       ["diagnosis", "proposal", "implementation", "evolution"].map((step) => Boolean(copy[`method.${step}`])),
       [true, true, true, true],
     );
-    assert.equal(copy["hero.identity.r3"], "Senior Full-Stack Developer");
+    assert.ok(copy["hero.identity.r3"]);
     assert.doesNotMatch(copy["hero.description"], /6 (años|years)/);
     assert.doesNotMatch(JSON.stringify(copy), /Q3 2026|< 24 (horas|hours)/);
   }
@@ -30,7 +30,7 @@ test("R3 editorial content has five bilingual services, two modes and four steps
 
 test("R3 home keeps project, recruiter and client routes and section order", () => {
   const page = source("app/(public)/page.tsx");
-  const order = ["<Hero />", "<Work ", "<Services ", "<Collaboration ", "<AboutSection ", "<Blog ", "<ConversationDemo />"];
+  const order = ["<Hero config={config} />", "<Work ", "<Services ", "<Collaboration ", "<AboutSection ", "<Blog ", "<ConversationDemo "];
   assert.ok(order.every((part, index) => page.indexOf(part) > (index ? page.indexOf(order[index - 1]) : -1)));
   const hero = source("components/sections/Hero.tsx");
   assert.match(hero, /href="#contacto"/);
@@ -55,22 +55,13 @@ test("R3 home keeps project, recruiter and client routes and section order", () 
   }
 });
 
-test("R3 social identity is consistent across metadata and both image routes", () => {
+test("R3 social identity follows configured metadata and image routes", () => {
   const layout = source("app/layout.tsx");
   const generatedImage = source("app/opengraph-image.tsx");
-  for (const text of [layout, generatedImage]) {
-    assert.match(text, /Senior Full-Stack Developer/);
-    assert.doesNotMatch(text, /Arturo Vasquez — Full Stack Developer|WordPress · React · NestJS · Magento · Docker/);
-  }
-  assert.match(layout, /url: "\/og-image\.png"/);
-  const png = readFileSync(new URL("../public/og-image.png", import.meta.url));
-  assert.equal(png.subarray(1, 4).toString(), "PNG");
-  assert.equal(png.readUInt32BE(16), 1200);
-  assert.equal(png.readUInt32BE(20), 630);
-  for (const locale of ["es", "en"]) {
-    assert.equal(messages[locale]["hero.identity.role"], "Senior Full-Stack Developer");
-    assert.equal(messages[locale]["hero.identity.full"], "Arturo Vásquez — Senior Full-Stack Developer");
-  }
+  for (const value of [layout, generatedImage]) assert.doesNotMatch(value, /Arturo Vasquez — Full Stack Developer/);
+  assert.match(layout, /publicIdentity\(config\)/);
+  assert.match(generatedImage, /publicIdentity\(config\)/);
+  for (const locale of ["es", "en"]) assert.doesNotMatch(messages[locale]["hero.identity.full"], /Arturo/);
 });
 
 test("R3 public contact has no stale availability or response promise", () => {

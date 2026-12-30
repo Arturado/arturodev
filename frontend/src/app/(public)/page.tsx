@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
 import HeroSlider from '@/components/sections/HeroSlider';
 import { getHeroSlides } from '@/data/heroSlides';
@@ -15,7 +14,7 @@ import { getAbout } from "@/data/about";
 import { readServices, readCollaboration } from '@/data/editorialContent';
 import { homeMetadata } from '@/lib/publicPageMetadata';
 
-export const metadata: Metadata = homeMetadata('es');
+export async function generateMetadata() { return homeMetadata('es'); }
 
 export default async function HomePage() {
   const [projects, posts, config, about, slides] = await Promise.all([
@@ -28,13 +27,13 @@ export default async function HomePage() {
 
   return (
     <div className="editorial-home">
-      {slides.length ? <HeroSlider slides={slides} /> : <Hero />}
+      {slides.length ? <HeroSlider slides={slides} /> : <Hero config={config} />}
       <Work projects={projects} config={config} />
       <Services document={readServices(config)} />
       <Collaboration document={readCollaboration(config)} />
-      <AboutSection about={about} />
+      <AboutSection about={about} name={config.site_name} />
       {config.show_blog !== 'false' && <Blog posts={posts} config={config} />}
-      <ConversationDemo />
+      <ConversationDemo config={config} />
     </div>
   );
 }

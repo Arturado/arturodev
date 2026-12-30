@@ -9,9 +9,9 @@ type Content = { eyebrow: string; title: string; intro: string; updated: string;
 
 export const privacyContent: Record<PrivacyLocale, Content> = {
   es: {
-    eyebrow: 'ArturoDev / Privacidad',
+    eyebrow: '{brand} / Privacidad',
     title: 'Política de privacidad',
-    intro: 'Esta página explica cómo Arturo Vásquez trata los datos que compartes al solicitar contacto o comentar en arturodev.info.',
+    intro: 'Esta página explica cómo {name} trata los datos que compartes al solicitar contacto o comentar en {domain}.',
     updated: 'Versión de revisión: diciembre de 2026',
     sections: [
       { id: 'data', title: 'Qué datos recibo', paragraphs: [
@@ -31,16 +31,16 @@ export const privacyContent: Record<PrivacyLocale, Content> = {
         'Las solicitudes que se conviertan en una relación profesional y los comentarios del blog pueden requerir criterios diferentes, aún pendientes de definición.',
       ] },
       { id: 'rights', title: 'Tus solicitudes', paragraphs: [
-        'Puedes pedir acceso, corrección o eliminación de los datos que compartiste escribiendo a hola@arturodev.info. Indica la dirección de correo que usaste para que pueda localizar tu solicitud y verificar que te pertenece. No envíes contraseñas ni información sensible en el primer mensaje.',
+        'Puedes pedir acceso, corrección o eliminación de los datos que compartiste escribiendo a {email}. Indica la dirección de correo que usaste para que pueda localizar tu solicitud y verificar que te pertenece. No envíes contraseñas ni información sensible en el primer mensaje.',
       ] },
     ],
-    contact: 'Escribir a hola@arturodev.info',
+    contact: 'Escribir a {email}',
     providers: 'Políticas de los proveedores',
   },
   en: {
-    eyebrow: 'ArturoDev / Privacy',
+    eyebrow: '{brand} / Privacy',
     title: 'Privacy policy',
-    intro: 'This page explains how Arturo Vásquez handles the information you share when requesting contact or commenting on arturodev.info.',
+    intro: 'This page explains how {name} handles the information you share when requesting contact or commenting on {domain}.',
     updated: 'Review version: December 2026',
     sections: [
       { id: 'data', title: 'Information I receive', paragraphs: [
@@ -60,10 +60,32 @@ export const privacyContent: Record<PrivacyLocale, Content> = {
         'Requests that become part of a professional relationship and blog comments may need different rules, which have yet to be defined.',
       ] },
       { id: 'rights', title: 'Your requests', paragraphs: [
-        'You can ask to access, correct or delete information you shared by writing to hola@arturodev.info. Please identify the email address you used so I can locate your request and verify it belongs to you. Do not include passwords or sensitive information in your first message.',
+        'You can ask to access, correct or delete information you shared by writing to {email}. Please identify the email address you used so I can locate your request and verify it belongs to you. Do not include passwords or sensitive information in your first message.',
       ] },
     ],
-    contact: 'Email hola@arturodev.info',
+    contact: 'Email {email}',
     providers: 'Provider policies',
   },
 };
+
+import type { SiteConfig } from '@/data/config';
+
+export function resolvedPrivacyContent(locale: PrivacyLocale, config: Partial<SiteConfig>): Content {
+  const source = privacyContent[locale];
+  const name = config.site_name?.trim() || (locale === 'en' ? 'the site owner' : 'el responsable del sitio');
+  const brand = config.site_name?.trim() || (locale === 'en' ? 'Site' : 'Sitio');
+  let domain = locale === 'en' ? 'this site' : 'este sitio';
+  try { if (config.site_domain) domain = new URL(config.site_domain).hostname; } catch { /* Unconfigured origin. */ }
+  const email = config.site_email?.trim() || (locale === 'en' ? 'the configured contact address' : 'la dirección de contacto configurada');
+  const replace = (value: string) => value
+    .replaceAll('{email}', email)
+    .replaceAll('{name}', name)
+    .replaceAll('{brand}', brand)
+    .replaceAll('{domain}', domain);
+  return {
+    ...source,
+    eyebrow: replace(source.eyebrow), intro: replace(source.intro),
+    contact: config.site_email?.trim() ? replace(source.contact) : (locale === 'en' ? 'Contact address pending configuration' : 'Dirección de contacto pendiente de configuración'),
+    sections: source.sections.map(section => ({ ...section, paragraphs: section.paragraphs.map(replace) })),
+  };
+}

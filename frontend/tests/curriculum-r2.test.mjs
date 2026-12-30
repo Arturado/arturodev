@@ -1,13 +1,28 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import test from "node:test";
 import { contact, curriculumContent } from "../src/components/curriculum/content.ts";
 import { getPublicContactEmail, PUBLIC_CONTACT_EMAIL } from "../src/data/config.ts";
-import { curriculumLocaleFromQuery, curriculumMetadata } from "../src/components/curriculum/seo.ts";
 
-test("public contact email falls back to the professional address", () => {
-  assert.equal(PUBLIC_CONTACT_EMAIL, "hola@arturodev.info");
+const require = createRequire(new URL('../package.json', import.meta.url));
+const ts = require('typescript');
+function loadCurriculumSeo(config, document) {
+  const source = readFileSync(new URL('../src/components/curriculum/seo.ts', import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const loaded = { exports: {} };
+  const dependencies = {
+    '@/data/config': { getConfig: async () => config, publicIdentity: value => ({ name: value.site_name?.trim() || 'Portafolio', title: value.site_title?.trim() || '' }) },
+    '@/data/curriculum': { getCurriculum: async () => document },
+    '@/lib/publicSeo': { publicMetadata: value => value },
+  };
+  new Function('require', 'module', 'exports', compiled)(id => dependencies[id] ?? require(id), loaded, loaded.exports);
+  return loaded.exports;
+}
+
+test("public contact email is empty until configured", () => {
+  assert.equal(PUBLIC_CONTACT_EMAIL, "");
   assert.equal(getPublicContactEmail({ site_email: "" }), PUBLIC_CONTACT_EMAIL);
   assert.equal(getPublicContactEmail({ site_email: "  " }), PUBLIC_CONTACT_EMAIL);
   assert.equal(getPublicContactEmail({ site_email: "contacto@example.com" }), "contacto@example.com");
@@ -48,12 +63,10 @@ for (const locale of ["es", "en"]) {
   });
 }
 
-test("curriculum exposes both approved PDF download links", () => {
+test("curriculum uses published CMS PDF links and has no personal distribution fallback", () => {
   const page = readFileSync(new URL("../src/components/curriculum/CurriculumContent.tsx", import.meta.url), "utf8");
-  const fallback = readFileSync(new URL("../src/data/curriculum.ts", import.meta.url), "utf8");
-  for (const { file } of Object.values(approved)) {
-    assert.match(fallback, new RegExp(`/${file.replaceAll(".", "\\.")}`));
-  }
+  const data = readFileSync(new URL("../src/data/curriculum.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(data, /Arturo-Vasquez-CV/);
   assert.match(page, /href=\{document\.pdfEs\}/);
   assert.match(page, /href=\{document\.pdfEn\}/);
 });
@@ -69,22 +82,23 @@ test("initial CMS import preserves the approved bilingual CV", async () => {
 });
 
 test("legacy curriculum query parsing remains compatible", () => {
-  assert.equal(curriculumLocaleFromQuery(undefined), "es");
-  assert.equal(curriculumLocaleFromQuery("es"), "es");
-  assert.equal(curriculumLocaleFromQuery("en"), "en");
-  assert.equal(curriculumLocaleFromQuery(["en", "es"]), "es");
+  const { curriculumLocaleFromQuery } = loadCurriculumSeo({}, null);
+  assert.equal(curriculumLocaleFromQuery(undefined), 'es');
+  assert.equal(curriculumLocaleFromQuery('en'), 'en');
+  assert.equal(curriculumLocaleFromQuery(['en', 'es']), 'es');
 });
 
-test("curriculum metadata has localized descriptions and distinct canonical URLs", () => {
-  const es = curriculumMetadata("es");
-  const en = curriculumMetadata("en");
-  assert.match(es.description, /más de 10 años/);
-  assert.match(en.description, /over 10 years/);
-  assert.equal(es.alternates.canonical, "/curriculum");
-  assert.equal(en.alternates.canonical, "/en/curriculum");
-  assert.equal(es.alternates.languages["en-US"], "/en/curriculum");
-  assert.match(en.title.absolute, /Resume/);
-  assert.equal(en.openGraph.description, en.description);
-  assert.equal(en.twitter.description, en.description);
-  assert.notEqual(es.description, en.description);
+test("curriculum metadata uses published content and configured identity", async () => {
+  const configured = { site_name: 'Estudio Ejemplo', site_title: 'Consultoría', site_description: 'Descripción' };
+  const document = { contact: { name: '' }, es: { profile: 'Perfil publicado' }, en: { profile: 'Published profile' } };
+  const { curriculumMetadata } = loadCurriculumSeo(configured, document);
+  const es = await curriculumMetadata('es');
+  const en = await curriculumMetadata('en');
+  assert.equal(es.title, 'Estudio Ejemplo | Currículum');
+  assert.equal(en.title, 'Estudio Ejemplo | Resume');
+  assert.equal(es.description, 'Perfil publicado');
+  assert.equal(en.description, 'Published profile');
+  assert.equal(es.config, configured);
+  const absent = await loadCurriculumSeo({}, null).curriculumMetadata('es');
+  assert.deepEqual(absent.robots, { index: false, follow: false });
 });

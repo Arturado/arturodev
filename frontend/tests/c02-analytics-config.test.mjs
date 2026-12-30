@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { encodeAnalyticsConfig, FALLBACK_GTM_ID, readAnalyticsConfig } from '../src/data/analyticsConfig.ts';
+import { encodeAnalyticsConfig, readAnalyticsConfig } from '../src/data/analyticsConfig.ts';
 
-test('absent config preserves the existing GTM container', () => {
-  assert.deepEqual(readAnalyticsConfig(), { enabled: true, gtmId: FALLBACK_GTM_ID });
-  assert.deepEqual(readAnalyticsConfig(''), { enabled: true, gtmId: FALLBACK_GTM_ID });
+test('absent config leaves analytics disabled', () => {
+  assert.deepEqual(readAnalyticsConfig(), { enabled: false, gtmId: '' });
+  assert.deepEqual(readAnalyticsConfig(''), { enabled: false, gtmId: '' });
 });
 
 test('versioned config round trips and invalid config fails closed', () => {

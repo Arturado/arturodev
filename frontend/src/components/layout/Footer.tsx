@@ -21,16 +21,16 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
     {
       label: "LinkedIn",
       profile: 'linkedin' as ProfileKind,
-      href: config.social_linkedin || "https://www.linkedin.com/in/arturo-vasquez/",
+      href: config.social_linkedin,
       external: true,
     },
     {
       label: "GitHub",
       profile: 'github' as ProfileKind,
-      href: config.social_github || "https://github.com/Arturado",
+      href: config.social_github,
       external: true,
     },
-    { label: email, href: `mailto:${email}`, external: false, profile: null },
+    ...(email ? [{ label: email, href: `mailto:${email}`, external: false, profile: null }] : []),
   ];
 
   if (config.social_twitter) {
@@ -47,7 +47,7 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
       <div className={`footer-grid ${extraLinks.length ? 'footer-grid-extra' : ''}`}>
         <div className="footer-col">
           <div className="footer-name">{identity.name}</div>
-          <span className="footer-copy">© {year} — {config.footer_copyright?.trim() || t("footer.credit")}</span>
+          <span className="footer-copy">© {year} — {config.footer_copyright?.trim() || t('footer.credit').replace('{name}', identity.name)}</span>
         </div>
 
         <nav className="footer-col" aria-label="Footer">
@@ -66,7 +66,7 @@ export default function Footer({ config, available }: { config: SiteConfig; avai
         </nav>}
 
         <div className="footer-col footer-socials">
-          {socials.map((social) => (
+          {socials.filter(social => social.href).map((social) => (
             <a
               key={social.label}
               href={social.href}

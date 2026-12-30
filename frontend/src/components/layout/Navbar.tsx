@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { publicIdentity, type SiteConfig } from '@/data/config';
@@ -15,6 +15,8 @@ export default function Navbar({ config, available, translatedPosts, translatedP
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
   const links = visiblePublicLinks(config, available);
   const identity = publicIdentity(config);
 
@@ -24,6 +26,25 @@ export default function Navbar({ config, available, translatedPosts, translatedP
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const frame = requestAnimationFrame(() => menuPanel.current?.querySelector<HTMLElement>('a')?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus(); }
+      if (event.key !== 'Tab' || !menuPanel.current) return;
+      const focusables = [...menuPanel.current.querySelectorAll<HTMLElement>('a, button:not([disabled])')];
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => { cancelAnimationFrame(frame); document.body.style.overflow = previous; document.removeEventListener('keydown', onKeyDown); };
+  }, [menuOpen]);
 
   const toggleLocale = () => {
     const nextLocale = locale === "es" ? "en" : "es";
@@ -53,7 +74,7 @@ export default function Navbar({ config, available, translatedPosts, translatedP
           <span className="role">/ {identity.title}</span>
         </Link>
 
-        <nav className="nav-links">
+        <nav className="nav-links" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
           {links.map((link) => (
             <Link key={link.key} href={publicHref(link.href, locale)} className="nav-link">
               {t(link.key)}
@@ -63,6 +84,7 @@ export default function Navbar({ config, available, translatedPosts, translatedP
 
         <div className="nav-right">
           <button
+            type="button"
             className="lang-toggle"
             onClick={toggleLocale}
             aria-label={t("nav.languageToggle")}
@@ -73,10 +95,13 @@ export default function Navbar({ config, available, translatedPosts, translatedP
             {t("nav.cta")} <span className="arrow">→</span>
           </Link>
           <button
+            ref={menuButton}
+            type="button"
             className="flex min-[1180px]:hidden flex-col justify-center gap-[5px] w-9 h-9"
             onClick={() => setMenuOpen((open) => !open)}
             aria-label={menuOpen ? t("nav.menuClose") : t("nav.menuOpen")}
             aria-expanded={menuOpen}
+            aria-controls="public-mobile-navigation"
           >
             <motion.span
               className="block h-px w-6 bg-[var(--fg)]"
@@ -93,6 +118,8 @@ export default function Navbar({ config, available, translatedPosts, translatedP
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            ref={menuPanel}
+            id="public-mobile-navigation"
             className="fixed inset-0 z-[90] min-[1180px]:hidden"
             style={{ background: "var(--bg)" }}
             initial={{ opacity: 0 }}
@@ -101,6 +128,7 @@ export default function Navbar({ config, available, translatedPosts, translatedP
             transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
           >
             <motion.nav
+              aria-label={locale === 'es' ? 'Navegación móvil' : 'Mobile navigation'}
               className="flex h-full flex-col justify-center gap-2 px-8"
               initial="closed"
               animate="open"

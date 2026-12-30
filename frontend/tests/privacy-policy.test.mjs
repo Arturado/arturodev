@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
-import { privacyContent, privacyLocaleFromQuery } from '../src/components/privacy/content.ts';
+import { privacyContent, privacyLocaleFromQuery, resolvedPrivacyContent } from '../src/components/privacy/content.ts';
 
 test('legacy privacy query parsing remains compatible', () => {
   assert.equal(privacyLocaleFromQuery(undefined), 'es');
@@ -15,7 +15,10 @@ test('both privacy versions disclose contact data, providers, proposed retention
     assert.ok(content.title && content.intro);
     assert.deepEqual(content.sections.map(section => section.id), ['data', 'purpose', 'providers', 'retention', 'rights']);
     const all = content.sections.flatMap(section => section.paragraphs).join(' ');
-    for (const term of ['Resend', 'reCAPTCHA', '12', 'hola@arturodev.info', 'r4-v1']) assert.ok(all.includes(term), `${locale}: ${term}`);
+    for (const term of ['Resend', 'reCAPTCHA', '12', 'r4-v1']) assert.ok(all.includes(term), `${locale}: ${term}`);
+    const configured = resolvedPrivacyContent(locale, { site_name: 'Ejemplo', site_email: 'contacto@example.com', site_domain: 'https://example.com' });
+    assert.match(JSON.stringify(configured), /contacto@example.com/);
+    assert.doesNotMatch(JSON.stringify(resolvedPrivacyContent(locale, {})), /arturodev\.info/i);
   }
 });
 

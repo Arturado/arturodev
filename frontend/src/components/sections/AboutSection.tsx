@@ -8,7 +8,7 @@ import { pick } from "@/utils/i18n";
 import { resolveAboutPhoto } from "./resolveAboutPhoto";
 import { useEditorialReveal } from "./editorialMotion";
 
-export default function AboutSection({ about }: { about: AboutData | null }) {
+export default function AboutSection({ about, name }: { about: AboutData | null; name?: string }) {
   const { t, locale } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   useEditorialReveal(sectionRef, { selector: ".editorial-about-visual, .editorial-about-copy" });
@@ -34,7 +34,7 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
               <div className="editorial-about-photo" style={{ aspectRatio: "3 / 4" }}>
                 <Image
                   src={photoSrc}
-                  alt="Arturo Vasquez"
+                  alt={name?.trim() || (locale === 'es' ? 'Fotografía de presentación' : 'Profile photograph')}
                   fill
                   quality={90}
                   sizes="(max-width: 1024px) 100vw, 45vw"
@@ -59,7 +59,7 @@ export default function AboutSection({ about }: { about: AboutData | null }) {
                     color: "var(--fg-faint)",
                   }}
                 >
-                  AV
+                  {(name?.trim() || 'P').slice(0, 2).toUpperCase()}
                 </span>
               </div>
             )}

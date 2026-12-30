@@ -13,7 +13,6 @@
   "nav.menuOpen": "Open menu",
   "nav.menuClose": "Close menu",
   "nav.languageToggle": "Switch to Spanish",
-
   "hero.available": "Senior Full-Stack Developer",
   "hero.title.1": "Full Stack",
   "hero.title.2": "Developer",
@@ -22,19 +21,18 @@
   "hero.cta.work": "View my work",
   "hero.cta.contact": "Let's talk",
   "hero.cta": "View my work",
-  "hero.identity.role": "Senior Full-Stack Developer",
-  "hero.identity.full": "Arturo Vásquez — Senior Full-Stack Developer",
+  "hero.identity.role": "Digital professional",
+  "hero.identity.full": "Portafolio profesional",
   "hero.eyebrow": "Digital development / Portfolio",
-  "hero.identity.r3": "Senior Full-Stack Developer",
+  "hero.identity.r3": "Digital professional",
   "hero.headline": "Technology that understands your business.",
-  "hero.description": "I build digital solutions that connect technology and business. I have over 10 years of web development experience, with a focus on e-commerce, integrations, and custom software.",
+  "hero.description": "Digital solutions for projects and organizations.",
   "hero.cta.client": "Let's discuss your project",
   "hero.cta.recruiter": "View my résumé",
   "hero.cta.explore": "Explore projects",
   "hero.cta.projects": "View projects",
   "hero.cta.contactNew": "Get in touch",
   "hero.scroll": "Explore projects",
-
   "work.pre": "01 / Selected projects",
   "work.title": "Featured",
   "work.title.em": "projects",
@@ -47,17 +45,14 @@
   "work.next": "Next project",
   "work.pause": "Pause carousel",
   "work.play": "Resume carousel",
-
   "hero.role.label": "Full-Stack",
   "hero.role.developer": "Developer",
   "hero.role.tagline": "building considered web products.",
-
   "about.pre": "04 / Profile",
   "about.title": "About me",
   "about.years": "years of experience",
   "about.projects": "projects shipped",
   "about.clients": "satisfied clients",
-
   "services.pre": "02 / Services",
   "services.title": "How I can help your business",
   "services.intro": "From strengthening your sales channels to modernizing existing platforms, I focus on solutions that fit your operations, goals, and budget.",
@@ -82,7 +77,6 @@
   "method.proposal": "Proposal",
   "method.implementation": "Implementation",
   "method.evolution": "Evolution",
-
   "projects.pre": "03 / SELECTED WORK",
   "projects.title": "Selected",
   "projects.title.em": "projects",
@@ -93,14 +87,12 @@
   "projects.viewFull": "View full project",
   "projects.back": "← Back to portfolio",
   "projects.empty": "No projects yet",
-
   "experience.pre": "03 / Career",
   "experience.title": "Work",
   "experience.title.em": "experience",
   "experience.empty": "No experience loaded yet",
   "experience.readMore": "Read more →",
   "experience.readLess": "Read less ↑",
-
   "blog.pre": "05 / Blog",
   "blog.title": "From",
   "blog.title.em": "the blog",
@@ -112,7 +104,6 @@
   "blog.page.title": "Blog",
   "blog.page.subtitle": "Notes on development, e-commerce and automation",
   "blog.filter.all": "All",
-
   "comments.title": "Comments",
   "comments.empty": "Be the first to comment",
   "comments.form.title": "Leave a comment",
@@ -123,24 +114,18 @@
   "comments.form.sending": "Sending...",
   "comments.form.success": "Thanks! Your comment is pending moderation.",
   "comments.form.error": "Something went wrong. Try again.",
-
   "sidebar.categories": "Categories",
   "sidebar.social": "Social",
   "sidebar.contact.title": "Quick contact",
-
   "project.back": "← Back to Work",
-
   "curriculum.title": "Curriculum Vitae",
   "curriculum.download": "Download PDF",
-
-  "footer.credit": "Designed and developed by Arturo Vasquez",
-
+  "footer.credit": "Designed and developed by {name}",
   "journal.pre": "05 / BLOG",
   "journal.title": "From",
   "journal.title.em": "the journal",
   "journal.lede": "Notes on development, product and whatever is keeping me busy.",
   "journal.readmore": "Read more",
-
   "contact.pre": "06 / Contact",
   "contact.sending": "Sending...",
   "contact.success": "Message sent! I'll get back to you soon.",
@@ -155,15 +140,12 @@
   "contact.send": "Send message",
   "contact.captcha": "Protected by reCAPTCHA",
   "contact.timezone": "Timezone",
-
   "footer.built": "Built with Next.js, NestJS and Tailwind CSS.",
-
   "modal.close": "Close",
   "modal.viewFull": "View full project",
   "modal.live": "Live site",
   "modal.repo": "GitHub",
   "modal.stack": "Stack",
-
   "github.pre": "06 / Open Source",
   "github.title": "GitHub",
   "github.title.em": "Activity",
@@ -172,7 +154,6 @@
   "github.stats.forks": "Forks",
   "github.stats.languages": "Top Languages",
   "github.projects.title": "Featured Projects",
-
   "common.loading": "Loading...",
   "common.saving": "Saving...",
   "common.error": "Error",

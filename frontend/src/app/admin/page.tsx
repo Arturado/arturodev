@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
+import { adminIdentity, publicIdentity } from '@/data/config';
+import { useAdminConfig } from '@/contexts/AdminConfigContext';
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -10,6 +12,8 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const config = useAdminConfig();
+  const admin = adminIdentity(config);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,9 +43,9 @@ export default function AdminLogin() {
             </svg>
           </div>
           <h1 className="text-2xl font-bold text-white mb-1">
-            arturo<span className="text-violet-400">.</span>admin
+            {admin.panelName}
           </h1>
-          <p className="text-gray-500 text-sm">Panel de administración</p>
+          <p className="text-gray-500 text-sm">{admin.displayName}</p>
         </div>
 
         <form
@@ -57,7 +61,7 @@ export default function AdminLogin() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="hola@arturodev.info"
+              placeholder="admin@ejemplo.com"
               className="w-full bg-white/[0.04] border border-white/10 focus:border-violet-500/60 focus:bg-white/[0.06] text-gray-200 placeholder-gray-700 rounded-xl px-4 py-3 text-sm outline-none transition-all duration-200 focus:ring-1 focus:ring-violet-500/20"
             />
           </div>
@@ -104,7 +108,7 @@ export default function AdminLogin() {
           </button>
         </form>
 
-        <p className="text-center text-gray-700 text-xs mt-6 font-mono">arturodev.info © 2025</p>
+        <p className="text-center text-gray-700 text-xs mt-6 font-mono">{publicIdentity(config).name} © {new Date().getFullYear()}</p>
       </div>
 
       <style>{`

@@ -7,12 +7,18 @@ import { encodeFooterLinks, readFooterLinks, validateFooterLinks, type FooterLin
 import { readPalette, readTypography } from '@/data/appearance';
 import AppearancePreview from '@/components/admin/AppearancePreview';
 import { encodeAnalyticsConfig, readAnalyticsConfig, type AnalyticsConfig } from '@/data/analyticsConfig';
+import { emptySeoConfig, encodeSeoConfig, readSeoConfig, seoLocales, seoPages, type SeoConfig, type SeoEntry, type SeoLocale, type SeoPage } from '@/data/seoConfig';
 
 type Config = {
   site_name: string;
   site_title: string;
   site_description: string;
+  hero_role_es: string; hero_role_en: string;
+  hero_description_es: string; hero_description_en: string;
   site_email: string;
+  site_domain: string;
+  admin_display_name: string;
+  admin_panel_name: string;
   site_location: string;
   site_available: string;
   social_github: string;
@@ -36,9 +42,14 @@ export default function AdminSettings() {
     site_name: "",
     site_title: "",
     site_description: "",
+    hero_role_es: "", hero_role_en: "",
+    hero_description_es: "", hero_description_en: "",
     site_email: "",
+    site_domain: "",
+    admin_display_name: "",
+    admin_panel_name: "",
     site_location: "",
-    site_available: "true",
+    site_available: "false",
     social_github: "",
     social_linkedin: "",
     social_twitter: "",
@@ -61,12 +72,16 @@ export default function AdminSettings() {
   const [saveError, setSaveError] = useState('');
   const [footerLinks, setFooterLinks] = useState<FooterLink[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsConfig>(readAnalyticsConfig());
+  const [seo, setSeo] = useState<SeoConfig>(emptySeoConfig());
+  const updateSeo = (page: SeoPage, locale: SeoLocale, field: keyof SeoEntry, value: string | string[]) =>
+    setSeo(current => ({ ...current, pages: { ...current.pages, [page]: { ...current.pages[page], [locale]: { ...current.pages[page][locale], [field]: value } } } }));
 
   useEffect(() => {
     api.get("/config").then(res => {
       setConfig(current => Object.fromEntries(Object.keys(current).map(key => [key, key === 'appearance_palette' ? readPalette(res.data[key]) : key === 'appearance_typography' ? readTypography(res.data[key]) : typeof res.data[key] === 'string' ? res.data[key] : current[key as keyof Config]])) as Config);
       setFooterLinks(readFooterLinks(res.data));
       setAnalytics(readAnalyticsConfig(res.data.analytics_v1));
+      setSeo(readSeoConfig(res.data.seo_v1));
       setLoading(false);
     }).catch(() => { setLoadError(true); setLoading(false); });
   }, []);
@@ -76,11 +91,11 @@ export default function AdminSettings() {
     setSaved(false);
     const invalid = validateFooterLinks(footerLinks);
     if (invalid) { setSaveError(invalid); return; }
-    if (!/^GTM-[A-Z0-9]{6,12}$/.test(analytics.gtmId)) { setSaveError('Introduce un ID GTM válido, por ejemplo GTM-ABC1234.'); return; }
+    if ((analytics.enabled || analytics.gtmId) && !/^GTM-[A-Z0-9]{6,12}$/.test(analytics.gtmId)) { setSaveError('Introduce un ID GTM válido, por ejemplo GTM-ABC1234.'); return; }
     setSaving(true);
     setSaveError('');
     try {
-      await api.put("/config", { ...config, footer_links_v1: encodeFooterLinks(footerLinks), analytics_v1: encodeAnalyticsConfig(analytics) });
+      await api.put("/config", { ...config, footer_links_v1: encodeFooterLinks(footerLinks), analytics_v1: encodeAnalyticsConfig(analytics), seo_v1: encodeSeoConfig(seo) });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {
@@ -118,10 +133,13 @@ export default function AdminSettings() {
             <h2 className="text-white font-semibold mb-6 pb-3 border-b border-gray-800">Información personal</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
-                { key: "site_name", label: "Tu nombre", placeholder: "Arturo" },
+                { key: "site_name", label: "Nombre público o marca", placeholder: "Nombre de tu sitio" },
                 { key: "site_title", label: "Título profesional", placeholder: "Full Stack Developer" },
                 { key: "site_email", label: "Email de contacto", placeholder: "hola@tudominio.com" },
-                { key: "site_location", label: "Ubicación", placeholder: "Santiago, Chile" },
+                { key: "site_domain", label: "Dominio público (HTTPS, sin ruta)", placeholder: "https://www.ejemplo.com" },
+                { key: "admin_display_name", label: "Nombre visible del administrador", placeholder: "Equipo editorial" },
+                { key: "admin_panel_name", label: "Nombre corto del panel", placeholder: "Panel" },
+                { key: "site_location", label: "Ubicación", placeholder: "Ciudad, país" },
               ].map(({ key, label, placeholder }) => (
                 <div key={key}>
                   <label className="text-gray-600 text-xs font-mono mb-1 block">{label}</label>
@@ -155,6 +173,36 @@ export default function AdminSettings() {
               </div>
             </div>
           </div>
+
+          <section className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
+            <h2 className="text-white font-semibold mb-2">Presentación editorial</h2>
+            <p className="text-gray-400 text-sm mb-5">Estos textos del inicio son independientes del título profesional y de SEO.</p>
+            {seoLocales.map(locale => <div key={locale} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <label className="admin-field"><span>Rol del hero {locale.toUpperCase()}</span><input value={config[`hero_role_${locale}`]} maxLength={120} onChange={event => setConfig(current => ({ ...current, [`hero_role_${locale}`]: event.target.value }))} /></label>
+              <label className="admin-field"><span>Descripción del hero {locale.toUpperCase()}</span><textarea value={config[`hero_description_${locale}`]} maxLength={600} rows={3} onChange={event => setConfig(current => ({ ...current, [`hero_description_${locale}`]: event.target.value }))} /></label>
+            </div>)}
+          </section>
+
+          <section className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
+            <h2 className="text-white font-semibold mb-2">SEO por página e idioma</h2>
+            <p className="text-gray-400 text-sm mb-5">Los campos vacíos usan el contenido público configurado. El dominio público determina canonical, hreflang, sitemap e indexación.</p>
+            {seoPages.map(page => <fieldset key={page} className="border border-gray-700 rounded-xl p-4 mb-5">
+              <legend className="text-white px-2">{{ home: 'Inicio', blog: 'Blog', curriculum: 'Currículum', privacy: 'Privacidad' }[page]}</legend>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">{seoLocales.map(locale => {
+                const entry = seo.pages[page][locale];
+                return <div key={locale} className="space-y-3">
+                  <h3 className="text-violet-300 text-sm font-semibold">{locale.toUpperCase()}</h3>
+                  <label className="admin-field"><span>Título</span><input value={entry.title} maxLength={200} onChange={event => updateSeo(page, locale, 'title', event.target.value)} /></label>
+                  <label className="admin-field"><span>Descripción</span><textarea value={entry.description} maxLength={600} rows={3} onChange={event => updateSeo(page, locale, 'description', event.target.value)} /></label>
+                  <label className="admin-field"><span>Keywords, separadas por coma</span><input value={entry.keywords.join(', ')} onChange={event => updateSeo(page, locale, 'keywords', event.target.value.split(',').map(value => value.trim()).filter(Boolean))} /></label>
+                  <label className="admin-field"><span>Imagen social (ruta o HTTPS)</span><input value={entry.image} maxLength={500} onChange={event => updateSeo(page, locale, 'image', event.target.value)} /></label>
+                  <details className="text-gray-300 text-sm"><summary className="cursor-pointer">Títulos y descripciones sociales opcionales</summary>
+                    {(['ogTitle', 'ogDescription', 'twitterTitle', 'twitterDescription'] as const).map(field => <label key={field} className="admin-field mt-3"><span>{field}</span><input value={entry[field]} maxLength={field.endsWith('Description') ? 600 : 200} onChange={event => updateSeo(page, locale, field, event.target.value)} /></label>)}
+                  </details>
+                </div>;
+              })}</div>
+            </fieldset>)}
+          </section>
 
           {/* Redes sociales */}
           <div className="bg-gray-900/50 border border-gray-800 rounded-2xl p-6">
@@ -232,7 +280,7 @@ export default function AdminSettings() {
             <h2 className="text-white font-semibold mb-3">Analítica</h2>
             <p className="text-gray-400 text-sm mb-5">GTM se carga solo en páginas públicas después de aceptar la analítica.</p>
             <label className="flex items-center gap-3 text-gray-200 mb-5"><input type="checkbox" checked={analytics.enabled} onChange={event => setAnalytics(current => ({ ...current, enabled: event.target.checked }))} className="w-4 h-4 accent-violet-500" />Activar Google Tag Manager</label>
-            <label className="admin-field"><span>ID de GTM</span><input type="text" value={analytics.gtmId} maxLength={16} pattern="GTM-[A-Z0-9]{6,12}" required aria-describedby="analytics-id-help" onChange={event => setAnalytics(current => ({ ...current, gtmId: event.target.value.trim().toUpperCase() }))} /></label>
+            <label className="admin-field"><span>ID de GTM</span><input type="text" value={analytics.gtmId} maxLength={16} pattern="GTM-[A-Z0-9]{6,12}" required={analytics.enabled} aria-describedby="analytics-id-help" onChange={event => setAnalytics(current => ({ ...current, gtmId: event.target.value.trim().toUpperCase() }))} /></label>
             <p id="analytics-id-help" className="text-gray-400 text-sm mt-2">Formato GTM- seguido de 6 a 12 letras mayúsculas o números.</p>
           </section>
 

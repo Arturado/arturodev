@@ -40,13 +40,22 @@ Con el proxy naranja activado Vercel no puede emitir el certificado y aparecen b
 
 ## Respaldo y restauración de la base
 
-```bash
-# Respaldo
-docker run --rm -v "$PWD":/d postgres:17 pg_dump -Fc -d "<DIRECT_URL>" -f /d/arturodev_$(date +%F).dump
+La base de producción usa PostgreSQL 18. Use un cliente `pg_dump` 18 o superior compatible con el servidor; no pase la URL con contraseña como argumento. Prepare un directorio privado fuera del repositorio (`chmod 700`) con `PGSERVICEFILE` y `PGPASSFILE` de permisos `0600`. El servicio `production` debe apuntar a la conexión **directa** de Neon con TLS; `isolated` debe apuntar a una base vacía y separada. No incluya estos archivos ni los dumps en Git o logs.
 
-# Restauración
-docker run --rm -v "$PWD":/d postgres:17 pg_restore --no-owner --no-acl -d "<DIRECT_URL>" /d/arturodev_YYYY-MM-DD.dump
+Procedimiento para una intervención **autorizada**, no para ejecutarse durante una revisión de solo lectura:
+
+```bash
+# Con cliente PostgreSQL 18 y los archivos libpq protegidos ya configurados:
+pg_dump --dbname='service=production' --format=custom --file="$BACKUP_FILE"
+sha256sum "$BACKUP_FILE" > "$BACKUP_FILE.sha256"
+pg_restore --list "$BACKUP_FILE" > "$BACKUP_FILE.toc"
+sha256sum --check "$BACKUP_FILE.sha256"
+
+# Solo en una base aislada, vacía y de versión compatible:
+pg_restore --dbname='service=isolated' --no-owner --no-acl --exit-on-error --single-transaction "$BACKUP_FILE"
 ```
+
+La lista de objetos y el checksum detectan problemas de archivo, pero no sustituyen la restauración de prueba. Compare en la base aislada esquema, tablas, recuentos y registros de control con una lectura de producción del mismo momento. Proteja y elimine el dump según la política de retención aprobada; contiene datos personales. Para rollback productivo, primero determine si basta revertir los registros de Config/CV modificados; una restauración completa requiere una decisión separada porque reemplazaría cambios posteriores.
 
 ## GitHub Actions
 

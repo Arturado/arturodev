@@ -1,7 +1,9 @@
-import { privacyContent, type PrivacyLocale } from './content';
+import { resolvedPrivacyContent, type PrivacyLocale } from './content';
 import { publicMetadata } from '@/lib/publicSeo';
+import { getConfig } from '@/data/config';
 
-export function privacyMetadata(locale: PrivacyLocale) {
-  const content = privacyContent[locale];
-  return publicMetadata({ locale, path: '/privacidad', title: content.title, description: content.intro });
+export async function privacyMetadata(locale: PrivacyLocale) {
+  const config = await getConfig();
+  const content = resolvedPrivacyContent(locale, config);
+  return publicMetadata({ locale, path: '/privacidad', page: 'privacy', title: content.title, description: content.intro, config });
 }

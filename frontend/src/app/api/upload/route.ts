@@ -25,7 +25,7 @@ export function POST(req: Request) {
       api_secret: process.env.CLOUDINARY_API_SECRET,
     });
     const result = await cloudinary.uploader.upload(dataUri, {
-      folder: 'arturodev/projects',
+      folder: `${process.env.CLOUDINARY_FOLDER || 'portfolio'}/projects`,
       transformation: [{ width: 1200, height: 630, crop: 'fill' }],
     });
     return result.secure_url;
